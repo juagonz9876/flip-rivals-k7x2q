@@ -20,6 +20,12 @@ export function leverageFrom(foundFaults) {
 export const knowsDamage = (listing) =>
   makeRng(`${listing.seed}/knows`).next() < CONFIG.sellers[listing.seller].knows;
 
+// Every seller shows one of two gestures. "room" means they would drop more than usual for their kind.
+export function tellOf(listing) {
+  const s = CONFIG.sellers[listing.seller];
+  return 1 - listing.floor / listing.ask >= (s.dropLow + s.dropHigh) / 2 ? 'room' : 'firm';
+}
+
 export function acceptChance(offer, floor, ask, bonus = 0) {
   if (offer >= ask) return 1;
   if (offer < floor) return 0;

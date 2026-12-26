@@ -3,32 +3,41 @@ import { CONFIG } from './config.js';
 import { makeRng } from './rng.js';
 import { REPLIES } from './data/text.js';
 import { checkSpot, currentValue } from './systems/damage.js';
-import { generateAffordable, generateListing } from './systems/listings.js';
+import { SELLERS } from './data/characters.js';
+import { itemById } from './data/items.js';
+import { discover, recordSale } from './systems/dex.js';
+import { generateAffordable, generateListing, generateTutorial } from './systems/listings.js';
 import * as haggling from './systems/haggle.js';
 import { makeReceipt, recommended, startSale, tickSale } from './systems/offers.js';
 import { diyCost, isOpen, tryRepair } from './systems/repair.js';
 
 export const money = (n) => (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-US');
 
+const freshMeet = () => ({ checksLeft: CONFIG.inspection.checks, checked: [], found: [], haggle: null, log: [], revealed: false });
+
 export function newGame(seed) {
   const state = {
-    seed, cash: CONFIG.start.cash, rank: CONFIG.start.rank, slots: CONFIG.start.garageSlots,
-    made: 0, purchases: 0, playSeconds: 0, feed: [], garage: [],
-    xp: 0, profit: 0, flips: 0, curbFinds: 0,
+    seed, cash: CONFIG.start.cash, slots: CONFIG.start.tableSpaces,
+    made: 0, purchases: 0, playSeconds: 0, feed: [], garage: [], shelf: [],
+    xp: 0, profit: 0, flips: 0, curbFinds: 0, awards: 0,
+    dex: {},                 // item id -> { found, best, sold }
+    met: {},                 // seller id -> finished meetings
+    tutorial: 'on',
   };
   for (let i = 0; i < CONFIG.feed.size; i++) state.feed.push({ listing: null, refillAt: 0 });
-  state.feed.forEach((_, i) => fillSlot(state, i));
+  state.feed[0].listing = { ...generateTutorial(`${seed}-${state.made++}`), meet: freshMeet() };
+  state.feed.forEach((slot, i) => { if (!slot.listing) fillSlot(state, i); });
   return state;
 }
 
 function fillSlot(state, i) {
   const seed = `${state.seed}-${state.made++}`;
-  const ctx = { rank: state.rank, cash: state.cash, isProtected: state.purchases < CONFIG.damage.protectedPurchases };
+  const ctx = { cash: state.cash, isProtected: state.purchases < CONFIG.damage.protectedPurchases };
   const affordable = state.feed.filter((s) => s.listing && s.listing.ask <= state.cash).length;
   const emptyAfter = state.feed.filter((s) => !s.listing).length - 1;
   const mustFit = affordable + emptyAfter < CONFIG.feed.minAffordable;
   const listing = mustFit ? generateAffordable(seed, ctx, state.cash) : generateListing(seed, ctx);
-  listing.meet = { checksLeft: CONFIG.inspection.checks, checked: [], found: [], haggle: null, log: [] };
+  listing.meet = freshMeet();
   state.feed[i] = { listing, refillAt: 0 };
 }
 
@@ -66,7 +75,18 @@ export function inspect(state, id, spot) {
   return { fault };
 }
 
+// The spotlight plays the first time a seller shows you the item.
+export function reveal(state, id) {
+  const meet = findListing(state, id)?.meet;
+  if (!meet || meet.revealed) return false;
+  meet.revealed = true;
+  return true;
+}
+
 function say(listing, who, text) { listing.meet.log.push({ who, text }); }
+
+export const knowsTell = (state, who) => (state.met[who] ?? 0) > 0;
+const finishMeeting = (state, listing) => { state.met[listing.who] = (state.met[listing.who] ?? 0) + 1; };
 
 function sellerSays(listing, reply) {
   const h = listing.meet.haggle;
@@ -79,6 +99,7 @@ export function openHaggle(state, id) {
   if (listing && !listing.meet.haggle) {
     listing.meet.haggle = haggling.startHaggle(listing);
     say(listing, 'seller', `${listing.hello} I am asking ${money(listing.ask)}.`);
+    say(listing, 'tell', SELLERS[listing.who].tell[haggling.tellOf(listing)]);
   }
   return listing;
 }
@@ -110,6 +131,7 @@ export function haggleMove(state, id, move) {
   meet.haggle = result.haggle;
   say(listing, 'you', mine);
   sellerSays(listing, result.reply);
+  if (result.haggle.status === 'gone') finishMeeting(state, listing);
   return result.reply;
 }
 
@@ -127,7 +149,7 @@ const own = (item, paid, found) => ({
 export const garageFull = (state) => state.garage.length >= state.slots;
 
 // Pays the agreed price and moves the item to the garage.
-export function buy(state, id) {
+export function buy(state, id, today = '') {
   const listing = findListing(state, id);
   const h = listing?.meet.haggle;
   if (h?.status !== 'agreed' || h.price > state.cash || garageFull(state)) return null;
@@ -136,6 +158,8 @@ export function buy(state, id) {
   const { meet, ...item } = listing;
   const owned = own(item, h.price, [...meet.found]);
   state.garage.push(owned);
+  finishMeeting(state, listing);
+  owned.isNew = discover(state.dex, owned.itemId, today);
   removeListing(state, id);
   return owned;
 }
@@ -199,7 +223,7 @@ export function declineOffer(state, id, n) {
 }
 
 // Sells to a local buyer, frees the garage space and returns the receipt.
-export function acceptOffer(state, id, n) {
+export function acceptOffer(state, id, n, today = '') {
   const item = findOwned(state, id);
   const i = slotOf(item, n);
   if (i < 0) return null;
@@ -209,30 +233,71 @@ export function acceptOffer(state, id, n) {
   state.profit += receipt.profit;
   state.xp += receipt.xp;
   state.flips += 1;
-  return { ...receipt, item };
+  recordSale(state.dex, item.itemId, receipt.profit, today);
+  const taught = state.tutorial === 'on';
+  state.tutorial = 'done';
+  return { ...receipt, item, taught };
 }
 
 export function profitAt(item, price) {
   return makeReceipt({ paid: item.paid, repairs: item.repairs, price });
 }
 
-export const isBroke = (state) => !state.garage.length && state.cash < CONFIG.curbFind.cashBelow;
+// Shelf: storage for doubles and favourites. Items there cannot be repaired or sold.
+export const shelfFull = (state) => state.shelf.filter(canSell).length >= CONFIG.shelf.spaces;
+export const canSell = (item) => item.tier !== 'special';
+
+export function toShelf(state, id) {
+  const item = findOwned(state, id);
+  if (!item || item.sale || shelfFull(state)) return false;
+  state.garage = state.garage.filter((x) => x !== item);
+  state.shelf.push(item);
+  return true;
+}
+
+export function toTable(state, id) {
+  const item = state.shelf.find((x) => x.id === id);
+  if (!item || !canSell(item) || garageFull(state)) return false;
+  state.shelf = state.shelf.filter((x) => x !== item);
+  state.garage.push(item);
+  return true;
+}
+
+export const AWARD_REASONS = ['event', 'milestone', 'collection', 'couple'];
+
+// Placeholder: the only way a Special item enters the game. Nothing calls it yet.
+export function awardSpecial(state, itemId, reason, today = '') {
+  const item = itemById(itemId);
+  if (item?.tier !== 'special' || !AWARD_REASONS.includes(reason)) return null;
+  const id = `${state.seed}/award/${state.awards++}`;
+  const owned = {
+    id, seed: id, itemId, cat: item.cat, tier: item.tier, title: item.name, era: 'Modern', quirk: 'none', tag: 'Mint',
+    fullValue: 0, estimate: 0, ask: 0, faults: [], paid: 0, found: [], repairs: 0, benched: true, sale: null, salesStarted: 0, reason,
+  };
+  state.shelf.push(owned);
+  owned.isNew = discover(state.dex, itemId, today);
+  return owned;
+}
+
+export const isBroke = (state) =>
+  !state.garage.length && !state.shelf.some(canSell) && state.cash < CONFIG.curbFind.cashBelow;
 
 // A free, damaged item for a player with no money and nothing to sell.
-export function takeCurbFind(state) {
+export function takeCurbFind(state, today = '') {
   if (!isBroke(state)) return null;
   const c = CONFIG.curbFind;
   const seed = `${state.seed}/curb/${state.curbFinds++}`;
   let best = null;
   for (let n = 0; n < c.tries; n++) {
-    const l = generateListing(`${seed}/${n}`, { rank: state.rank, cash: CONFIG.start.cash, isProtected: true });
-    if (!l.faults.length || !['Rough', 'For Parts'].includes(l.tag)) continue;
+    const l = generateListing(`${seed}/${n}`, { isProtected: true });
+    if (!l.faults.length || !['Worn', 'Rusty'].includes(l.tag)) continue;
     const value = currentValue(l.fullValue, l.faults);
     best = l;
     if (value >= c.valueLow && value <= c.valueHigh) break;
   }
   const item = own(best, 0, []);
   state.garage.push(item);
+  item.isNew = discover(state.dex, item.itemId, today);
   return item;
 }
 

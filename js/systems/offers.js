@@ -1,5 +1,6 @@
 import { CONFIG } from '../config.js';
 import { makeRng } from '../rng.js';
+import { BUYERS } from '../data/characters.js';
 import { currentValue } from './damage.js';
 
 const O = CONFIG.offers;
@@ -28,7 +29,8 @@ export function makeBuyerOffer(item, price, rec, n) {
   const type = rng.weighted(O.buyers);
   const b = O.buyers[type];
   const amount = Math.max(1, Math.round(Math.min(price * rng.between(b.low, b.high), rec * O.maxOverRecommended)));
-  return { n, type, amount, face: rng.next() };
+  const who = rng.pick(Object.keys(BUYERS).filter((id) => BUYERS[id].type === type));
+  return { n, type, amount, who };
 }
 
 // Moves a sale forward by one second of play. Returns true when an offer came or went.

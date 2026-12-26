@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../js/config.js';
 import { ITEMS } from '../js/data/items.js';
-import { SPOTS } from '../js/data/text.js';
+import { ERAS, QUIRKS } from '../js/data/traits.js';
 import { makeRng } from '../js/rng.js';
 import { generateListing, roundPrice } from '../js/systems/listings.js';
 import { checkSpot, currentValue, damageChance } from '../js/systems/damage.js';
@@ -27,10 +27,10 @@ test('estimate, asking price and lowest price stay inside their ranges', () => {
   }
 });
 
-test('full value is base x variant x condition', () => {
+test('full value is base x era x quirk x condition', () => {
   for (const l of all.slice(0, 500)) {
     const base = ITEMS.find((i) => i.id === l.itemId).base;
-    near(l.fullValue, base * CONFIG.variants[l.variant].mult * CONFIG.conditions[l.tag].value, 1e-9, l.itemId);
+    near(l.fullValue, base * ERAS[l.era].mult * QUIRKS[l.quirk].mult * CONFIG.conditions[l.tag].value, 1e-9, l.itemId);
   }
 });
 
@@ -40,9 +40,9 @@ test('condition and seller shares match the config', () => {
 });
 
 test('damage odds follow the formula sheet', () => {
-  near(damageChance('Good', 'casual', 0.9), 0.25, 1e-9, 'no bargain bonus');
-  near(damageChance('Fair', 'casual', 0.65), 0.40 * 1.2, 1e-9, 'bargain bonus');
-  near(damageChance('For Parts', 'sketchy', 0.55), 0.92, 1e-9, 'cap');
+  near(damageChance('Fine', 'casual', 0.9), 0.25, 1e-9, 'no bargain bonus');
+  near(damageChance('Worn', 'casual', 0.65), 0.40 * 1.2, 1e-9, 'bargain bonus');
+  near(damageChance('Rusty', 'sketchy', 0.55), 0.92, 1e-9, 'cap');
   const share = (seller) => { const x = all.filter((l) => l.seller === seller); return x.filter((l) => l.faults.length).length / x.length; };
   assert.ok(share('sketchy') > share('casual') && share('casual') > share('collector'));
 });
@@ -76,18 +76,6 @@ test('checks find about 70% of faults, never invent one, and never change on a r
 
 test('clue lines appear in the description', () => {
   for (const l of all.slice(0, 1000)) for (const c of l.clues) assert.ok(l.description.includes(c.text));
-});
-
-test('catalog: 8 items per category, 5 known spots each, base prices in range', () => {
-  for (const [cat, c] of Object.entries(CONFIG.categories)) {
-    const items = ITEMS.filter((i) => i.cat === cat);
-    assert.equal(items.length, 8);
-    for (const i of items) {
-      assert.ok(i.base >= c.low && i.base <= c.high, i.id);
-      assert.equal(new Set(i.spots.map((s) => s[0])).size, 5, i.id);
-      for (const [spot] of i.spots) assert.ok(SPOTS[spot], `${i.id} ${spot}`);
-    }
-  }
 });
 
 test('prices round to tidy steps and the random generator is even', () => {

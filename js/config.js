@@ -1,12 +1,16 @@
 // ALL balance numbers live here. Keep CLAUDE.md in step when one changes.
 export const CONFIG = {
-  start: { cash: 500, rank: 1, garageSlots: 4 },
+  start: { cash: 500, tableSpaces: 4 },
+
+  shelf: { spaces: 24 },      // storage that does not use table space
 
   feed: {
     size: 12,
     refillSeconds: 45,      // seconds of play before an empty slot refills
     minAffordable: 4,       // at least this many must cost no more than your cash
-    cashFitShare: 0.5,      // share of listings drawn from categories that suit your cash
+    cashFitShare: 0.5,      // share of listings where tiers that suit your cash are more likely
+    cashFitBoost: 2.2,        // how much more likely
+    cashFitLow: 0.08,       // a tier suits you when it costs between this share of your cash and all of it
     affordableTries: 60,
   },
 
@@ -15,17 +19,23 @@ export const CONFIG = {
   pricing: { estimateLow: 0.94, estimateHigh: 1.06, trend: 1 },
 
   conditions: {
-    'Like New':  { share: 12, value: 1.00, damageOdds: 0.12 },
-    'Good':      { share: 30, value: 0.85, damageOdds: 0.25 },
-    'Fair':      { share: 32, value: 0.68, damageOdds: 0.40 },
-    'Rough':     { share: 19, value: 0.48, damageOdds: 0.58 },
-    'For Parts': { share: 7,  value: 0.28, damageOdds: 0.80 },
+    Mint:  { share: 12, value: 1.00, damageOdds: 0.12 },
+    Fine:  { share: 32, value: 0.85, damageOdds: 0.25 },
+    Worn:  { share: 34, value: 0.66, damageOdds: 0.40 },
+    Rusty: { share: 22, value: 0.42, damageOdds: 0.62 },
   },
 
-  variants: {
-    common:   { share: 75, mult: 1.0 },
-    uncommon: { share: 20, mult: 1.4 },
-    rare:     { share: 5,  mult: 2.5 },
+  // share: how often the tier shows up in listings. low and high: base values allowed in it.
+  // revealMs: how long the spotlight lasts.
+  tiers: {
+    common:    { label: 'Common',    share: 46,   low: 30,   high: 60,    revealMs: 500 },
+    uncommon:  { label: 'Uncommon',  share: 26,   low: 80,   high: 175,   revealMs: 700 },
+    rare:      { label: 'Rare',      share: 14.5, low: 180,  high: 420,   revealMs: 950 },
+    epic:      { label: 'Epic',      share: 7.5,  low: 450,  high: 800,   revealMs: 1700 },
+    legendary: { label: 'Legendary', share: 3.5,  low: 1200, high: 2200,  revealMs: 2100 },
+    mythic:    { label: 'Mythic',    share: 1.7,  low: 2500, high: 6000,  revealMs: 2500 },
+    exotic:    { label: 'Exotic',    share: 0.8,  low: 7000, high: 15000, revealMs: 3000 },
+    special:   { label: 'Special',   share: 0,    low: 0,    high: 0,     revealMs: 3200 },
   },
 
   // ask = share of the estimate, drop = how far below the asking price they will go,
@@ -36,12 +46,6 @@ export const CONFIG = {
     collector: { share: 18, askLow: 0.92, askHigh: 1.12, dropLow: 0.04, dropHigh: 0.12, risk: 0.5, patience: 5, knows: 0.50 },
     reseller:  { share: 18, askLow: 0.88, askHigh: 1.08, dropLow: 0.08, dropHigh: 0.20, risk: 1.0, patience: 4, knows: 0.60 },
     sketchy:   { share: 14, askLow: 0.55, askHigh: 0.80, dropLow: 0.10, dropHigh: 0.30, risk: 1.9, patience: 3, knows: 0.90 },
-  },
-
-  categories: {
-    cards:       { label: 'Trading cards', rank: 1, low: 20, high: 400 },
-    electronics: { label: 'Electronics',   rank: 1, low: 40, high: 900 },
-    parts:       { label: 'Car parts',     rank: 1, low: 60, high: 1200 },
   },
 
   damage: {
@@ -100,5 +104,8 @@ export const CONFIG = {
   xp: { base: 12, perRootDollar: 2, loss: 5 },
 
   // A free item when the garage is empty and cash is below this line.
-  curbFind: { cashBelow: 30, valueLow: 40, valueHigh: 120, tries: 400 },
+  curbFind: { cashBelow: 30, valueLow: 40, valueHigh: 120, tries: 600 },
+
+  // The first listing of a new game teaches the loop: cheap, with one fault you can find.
+  tutorial: { askLow: 45, askHigh: 160, tries: 4000, minProfitShare: 0.15 },
 };
