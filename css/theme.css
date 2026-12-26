@@ -1,0 +1,18 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #17151b);
+  --panel: light-dark(#f3f1f6, #242129);
+  --line: light-dark(#dedae5, #3a3641);
+  --ink: light-dark(#1d1b22, #f4f1f8);
+  --soft: light-dark(#615c6b, #b3adbe);
+  --hot: #d92f2a;
+  --on-hot: #ffffff;
+  --good: light-dark(#0b7a5c, #5fd6ae);
+  --bad: light-dark(#b8221e, #ff9a8f);
+  --cards: light-dark(#ffd23f, #e0b11f);
+  --electronics: light-dark(#8fd0ff, #5fa9de);
+  --parts: light-dark(#ffa48f, #e07f69);
+  --font: ui-rounded, "SF Pro Rounded", "Segoe UI Variable Display", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }

@@ -1,0 +1,19 @@
+# Dependencies and build output (the game has none, this is a safety net)
+node_modules/
+dist/
+*.log
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+
+# System and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+.vscode/
+.idea/
+.claude/

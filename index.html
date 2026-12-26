@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Flip Rivals</title>
+<meta name="claude:search" content="Flip Rivals is a browser game about buying used things to resell. The player browses a phone-style marketplace of cards, electronics and car parts, meets sellers, inspects items for hidden damage, haggles, repairs items at a workbench and sells them to the best offer. Bright flat illustrations, light and dark mode. Also: flipping simulator, marketplace haggling game.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23d92f2a'/%3E%3Cpath d='M8 12h14l-4-4M24 20H10l4 4' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header id="top">
+  <strong>Flip Rivals</strong>
+  <span class="cash"><span class="sr">Cash </span><b id="cash">$500</b></span>
+  <button data-act="menu" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+</header>
+<main id="screen" tabindex="-1"><noscript>This game needs JavaScript.</noscript></main>
+<nav aria-label="Main">
+  <button data-act="nav" data-id="market"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10l1.5-5h13L20 10M5 10v9h14v-9M4 10h16M10 19v-5h4v5"/></svg>Market</button>
+  <button data-act="nav" data-id="garage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V9l9-5 9 5v11M7 20v-8h10v8M7 16h10"/></svg>Garage <span id="garage-count">0/4</span><span id="offer-count" class="count" aria-hidden="true" hidden></span><span id="offer-count-text" class="sr"></span></button>
+</nav>
+<dialog id="sheet"></dialog>
+<div id="live" class="sr" aria-live="polite"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
