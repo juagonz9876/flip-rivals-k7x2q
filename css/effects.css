@@ -55,8 +55,9 @@ dialog[open] { animation: pop var(--slow) cubic-bezier(.2, 1.3, .5, 1); }
 @keyframes breathe { 50% { scale: 1.18; } }
 .special .star-item { animation: settle 2.2s ease-out both; } @keyframes settle { from { opacity: 0; scale: 1.5; rotate: -10deg; } }
 .special .star-words .tier, .special .star-words .gem { color: #a82a63; }
+.petals { position: absolute; inset: -45% -25% 0; overflow: hidden; -webkit-mask: linear-gradient(#000 70%, transparent 96%); mask: linear-gradient(#000 70%, transparent 96%); }
 .petals i { position: absolute; top: -30px; left: var(--l); animation: fall 4.5s var(--w) linear infinite; } .petals .gem { width: 22px; height: 22px; color: #e0609a; filter: none; }
-@keyframes fall { to { translate: 40px 110vh; rotate: 220deg; } }
+@keyframes fall { to { top: 100%; translate: 30px 0; rotate: 220deg; } }
 
 .spotlight.calm, .spotlight.calm * , .spotlight.calm::before { animation: none; }
 @media (prefers-reduced-motion: reduce) {

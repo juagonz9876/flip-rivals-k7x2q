@@ -60,18 +60,20 @@ function everyday(mood) {
     ${at(60, 42, 1.75, locks(29) + head(mood))}`;
 }
 
-// Gliding on one leg with both arms out, in ice skates and the striped scarf.
+// Gliding to the left on one bent knee, the free leg stretched out behind, in ice skates and the striped scarf.
 function skating(mood) {
-  const back = `<g transform="rotate(48 66 112)">${p('M59 108h15v26H59z', SUIT)}${warmer(66.5, 131)}${skate(66.5, 158, 1)}</g>`;
-  return `${at(58, 42, 1.75, hairBack(36), 5)}${back}
-    ${l('M42 76q-14 0-27 10', SKIN, ARM)}${hand(12, 88)}${l('M78 76q14-2 24-15', SKIN, ARM)}${hand(105, 58)}${p('M54 58h10v12H54z', SKIN2)}
+  const free = `${l('M66 117Q80 124 88 136', SUIT, 17)}${at(87, 134, 1, warmer(0, -3), -104)}${at(111, 128, 0.92, skate(0, 0, -1), -138)}`;
+  const standing = `${l('M52 116Q43 128 47 141', SUIT, 18)}${at(47, 138, 1, warmer(0, 0) + skate(0, 27, -1), 4)}`;
+  const top = `${at(58, 42, 1.75, hairBack(36), -10)}
+    ${l('M78 76q15 2 27 13', SKIN, ARM)}${hand(107, 91)}${p('M54 58h10v12H54z', SKIN2)}
     ${p('M36 78q1-9 13-10.500h22q12 1.500 13 10.500l-6 7H42z', SKIN)}
-    ${p('M42 77q18 5 36 0l-3 21q5 9 0 23-3 10-11 11H44q-3-20 1-34z', SUIT)}${p('M42 77q4 1.200 8 1.800-2 12 1 20-4 10-3 33h-4q-3-20 1-34z', SUIT2, 'opacity=".6"')}${l('M45.500 97q14.500 4 29 0', SUIT2, 2)}
-    ${p('M45 128h15v9H45z', SUIT)}${warmer(52.5, 135)}${skate(52.5, 162, -1)}
-    ${p('M72 70q18-2 34 10l-5 11q-14-10-30-9z', '#e3b65c')}${p('M82 70.500q5 .8 9 2.300l-4 11.500q-4-1.500-8-2zM97 76q5 2.500 9 5l-5 10q-4-2.600-8-4.600z', CREAM)}
+    ${p('M42 77q18 5 36 0l-3 21q5 8 2 20-4 10-18 10-16 0-17-10 0-10 3-20z', SUIT)}${p('M42 77q4 1.200 8 1.800-2 12 1 20-5 9-3 27-7-2-8-7 0-10 5-20z', SUIT2, 'opacity=".6"')}${l('M45.500 97q14.500 4 29 0', SUIT2, 2)}
+    ${l('M43 76q-14-1-26-13', SKIN, ARM)}${hand(14, 61)}
+    ${p('M72 70q18-4 36 3l-3 12q-16-6-32-4z', '#e3b65c')}${p('M82 68.500q5-.3 9 .3l-2 11.500q-4-.5-8-.2zM99 70.500q5 1.200 9 2.500l-3 12q-4-1.600-8-2.600z', CREAM)}
     ${at(58, 42, 1.75, locks(12) + head(mood), 5)}${p('M38 66q21 9 42 0 4 6 0 12-21 9-42 0-4-6 0-12z', '#e3b65c')}${p('M46 69q4 1.400 7 1.700v11.500q-4-.5-7-1.400zM65 70.700q4-.3 7-1.700v11.500q-3 1-7 1.400z', CREAM)}`;
+  return `${free}${standing}<g transform="rotate(-9 58 116)">${top}</g>`;
 }
 
 export const julzFigure = ({ mood = 'happy', look = 'everyday' } = {}) => (look === 'skating' ? skating(mood) : everyday(mood));
-export const julzPicture = (o) => `<svg class="julz" viewBox="0 0 120 200" aria-hidden="true">${julzFigure(o)}</svg>`;
+export const julzPicture = (o) => `<svg class="julz" viewBox="${o?.look === 'skating' ? '0 0 146 200' : '0 0 120 200'}" aria-hidden="true">${julzFigure(o)}</svg>`;
 export { spark };

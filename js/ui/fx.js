@@ -56,10 +56,11 @@ export function spotlight(itemId, done = () => {}, remark = null) {
   box.className = `spotlight ${item.tier}${isCalm() ? ' calm' : ''}`;
   box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', `${tier.label} find: ${item.name}`); box.tabIndex = -1;
   box.style.setProperty('--time', `${tier.revealMs}ms`);
+  // The hearts fall around the item only, and fade out before they reach the words.
+  const petals = item.tier === 'special' ? `<div class="petals">${Array.from({ length: 18 }, (_, i) => `<i style="--l:${(i * 37) % 100}%;--w:${900 + (i % 6) * 350}ms;--h:${(i % 5) * 160}ms">${tierIcon('special')}</i>`).join('')}</div>` : '';
   box.innerHTML = `<div class="beam left"></div><div class="beam right"></div><div class="rays"></div>
-    <div class="star-item">${itemArt(itemId)}</div>
-    <div class="star-words"><p class="tier ${item.tier}">${tierIcon(item.tier)}${tier.label}</p><h2>${esc(item.name)}</h2>${item.story ? `<p>${esc(item.story)}</p>` : ''}${remark ? `<div class="says">${['exotic', 'special'].includes(item.tier) ? julzPicture({ look: 'skating', mood: remark.mood }) : julzFace(remark.mood)}<p>${esc(remark.text)}</p></div>` : ''}<p class="skip">Tap to continue</p></div>
-    ${item.tier === 'special' ? `<div class="petals">${Array.from({ length: 18 }, (_, i) => `<i style="--l:${(i * 37) % 100}%;--w:${900 + (i % 6) * 350}ms;--h:${(i % 5) * 160}ms">${tierIcon('special')}</i>`).join('')}</div>` : ''}`;
+    <div class="star-item">${petals}${itemArt(itemId)}</div>
+    <div class="star-words"><p class="tier ${item.tier}">${tierIcon(item.tier)}${tier.label}</p><h2>${esc(item.name)}</h2>${item.story ? `<p>${esc(item.story)}</p>` : ''}${remark ? `<div class="says">${['exotic', 'special'].includes(item.tier) ? julzPicture({ look: 'skating', mood: remark.mood }) : julzFace(remark.mood)}<p>${esc(remark.text)}</p></div>` : ''}<p class="skip">Tap to continue</p></div>`;
   document.body.append(box);
   box.focus({ preventScroll: true });
   if (item.tier !== 'special') setTimeout(() => { if (box.isConnected) sparkles(innerWidth / 2, innerHeight * 0.38, 10 + tier.revealMs / 100, box); }, tier.revealMs * 0.45);
