@@ -4,6 +4,8 @@
 
 Flip Rivals is a free browser game. You run a figure skating pro-shop and memorabilia dealer, starting from a folding table outside a small local rink. You buy, fix and resell gear, costumes and collectibles. Later the shop grows into a rink-side shop, then a boutique near the big arenas. It is made for two players, "Player 1" and "Player 2", and solo play must be fully fun on its own. The repository is public, so keep real names out of it.
 
+**Look:** soft pastel "cozy coquette": blush pink, cream, champagne gold, pale lavender, mint and ice blue. A pastel rainbow gradient sits behind every screen, the title and the Special reveal. Small bows, knit edges, ribbons and sparkles are the trimmings, and the rink sign has a fuzzy trim. Tokens are in `css/theme.css`. Text must keep a contrast of 4.5 or more on every colour of the rainbow, in light and dark, and tier icons 3 or more. `tests/look.test.js` checks this.
+
 **Tone:** cozy rink-town, friendly and funny, with glamorous spotlights for rare finds.
 
 ## How to resume
@@ -78,7 +80,7 @@ The three skills to master are reading a listing, knowing when to walk away, and
 | Exotic | rainbow snowflake | 0.8% | $7,000 to $15,000 | 3 s, rainbow rays |
 | Special | pink-white glowing heart | never listed | not for sale | 3.2 s, its own effect |
 
-**Special items** never appear in listings and cannot be sold. They will come only from events, milestones, finished collections and couple goals. `awardSpecial()` in `state.js` is the placeholder. Nothing in the game calls it yet.
+**Special items** never appear in listings and cannot be sold. They come only from events, milestones, finished collections and couple goals, through `awardSpecial()` in `state.js`. Two are awarded by milestones today, see 1.7a. An item can limit its reasons with `awardedBy`.
 
 **Kinds of seller.** 11 invented characters share these 5 kinds. Each character has a look, a voice and two gestures.
 
@@ -94,7 +96,7 @@ The three skills to master are reading a listing, knowing when to walk away, and
 
 **Categories (12):** boots, blades, guards, costumes, pins, trading cards, programs, medals, posters, warm-ups, trophies, rink life.
 
-**Catalog.** 40 base types make 100 items: 86 regular, 10 story items (Epic and up, hand written) and 4 Special. The 96 that can be listed count for the Flipdex total. A copy of an item is base type + maker + era + condition + quirk, with its own unique id, so thousands of different copies exist and trading can be added later. To grow the catalog, add keys to a type in `js/data/items.js` or add a new file of types. **Never change or reuse an item id**, because saves and the Flipdex use them.
+**Catalog.** 40 base types make 103 items: 86 regular, 11 story items (Epic and up, hand written) and 6 Special. The 97 that can be listed count for the Flipdex total. A copy of an item is base type + maker + era + condition + quirk, with its own unique id, so thousands of different copies exist and trading can be added later. To grow the catalog, add keys to a type in `js/data/items.js` or add a new file of types. **Never change or reuse an item id**, because saves and the Flipdex use them.
 
 ## 1.3 Hidden damage and inspection
 
@@ -152,11 +154,34 @@ From milestone 3, trade levels improve DIY odds and make shop repair cheaper.
 
 ## 1.7a Julz, the guide
 
-- **Julz** is the friendly shop guide: dark plum hair in a high ponytail, a teal coat and her signature gold scarf with cream stripes. She is an invented character, drawn in code (`julzFace` and `julzFigure` in `js/ui/art.js`). The name is only a code name: never add real names, photos or likenesses.
-- She welcomes the player on the title screen, teaches the first flip, offers the free item when the player is broke, and gives short tips.
-- **Tips** show once each, the first time they fit, never during a deal or the tutorial. After one is read, the next waits for another purchase or sale. The player's save remembers which were read.
-- **To change her words:** edit `js/data/julz.js` only. Lines stay under 130 characters so they fit a phone.
+- **Julz** is the shop guide: adorable, welcoming, smart and a huge figure skating superfan. She cheers players on, gives real appraisal tips, celebrates rare finds and teases gently after a bad deal. **She never scolds.**
+- **Look:** long, straight, centre-parted champagne-blonde hair with a pink bow, a blush-pink strapless jumpsuit, chunky white knit leg warmers and fuzzy tan boots with small pink bows. Her **skating look** swaps the boots for ice skates and adds a champagne-gold striped scarf. Moods: happy, excited, teasing, surprised. She is an original drawing in `js/ui/julz.js`, in the same flat style as the other characters.
+- The name is only a code name. Never add real names, photos or likenesses, and never copy a game avatar or catalog item.
+- **To change her words:** edit `js/data/julz.js` only. Each moment has 5 to 10 lines, under 130 characters. Tests check this. The tutorial steps are instructions, so each has one clear line.
+
+| Moment | Where it shows |
+|---|---|
+| title, welcomeBack | title screen. Returning players meet the skating look, and 1 greeting in 4 is about Aurelia |
+| lessons, firstFlip | the tutorial bubble, then the first receipt |
+| goodHaggle | a deal at 85% of the first asking price or less |
+| badDeal | the receipt of a sale at a loss |
+| reveals | Rare in the bubble, Epic and up in the spotlight. She skates in for Exotic and Special |
+| appraisal | under the inspection list, one tip per category |
+| milestones | the one-time tips below |
+| rankUp | written and tested, waiting for ranks |
+
+- **Tips** show once each, the first time they fit, never during a deal or the tutorial. After one is read, the next waits for another purchase or sale. The save remembers which were read.
 - Dot still runs the snack bar, as a background detail.
+
+**Aurelia Frost** is Julz's favourite skater, an invented champion known for jumps nobody else can land and for her signature jump, the **Snowloop**. Items with `fan: 'aurelia'` make Julz talk about her.
+
+| Item | Tier | How to get it |
+|---|---|---|
+| Aurelia Frost's Signed Program | Legendary | listings |
+| The Snowloop Medal | Special | finish any one category (or a couple goal, later) |
+| The Golden Skate Guard | Special | find half of the Flipdex (or a couple goal, later) |
+
+The Golden Skate Guard hides a dedication. Tapping its picture in the Flipdex shows it. The numbers are in `awards` in `config.js`, the rule is in `js/systems/awards.js`.
 
 | Tip | When (numbers in `config.js`) |
 |---|---|
@@ -350,7 +375,7 @@ A simulation that plays the real game code with the M2 items, one flip at a time
 | Average | +13% | 20% | $1,100 | $2,500 | $6,000 |
 | Skilled | +38% | 4% | $2,000 | $4,600 | $16,700 |
 
-All three had about 55 of the 96 Flipdex items after 100 flips, and about 80 of 96 after 200 for the two that make money. The first tutorial listing always leaves room for a profit.
+(Run before the Aurelia program was added, when 96 items could be listed.) All three had about 55 of the 96 Flipdex items after 100 flips, and about 80 of 96 after 200 for the two that make money. The first tutorial listing always leaves room for a profit.
 
 What it does **not** cover: home repairs, holding out for the best offer on several items at once, or how long a flip takes a real person. Retune with real play.
 
@@ -379,9 +404,9 @@ flip-rivals/
       items.js  stories.js  makers.js  traits.js  characters.js  text.js
       julz.js           everything the guide says, the one file to edit
     systems/            pure logic, no page access, testable in Node
-      listings.js  damage.js  haggle.js  repair.js  offers.js  dex.js  tutorial.js  tips.js
+      listings.js  damage.js  haggle.js  repair.js  offers.js  dex.js  tutorial.js  tips.js  awards.js
     ui/
-      art.js  sound.js  fx.js  dom.js                       shared drawing, sound, motion
+      art.js  julz.js  sound.js  fx.js  dom.js              shared drawing, sound, motion
       feed.js  meet.js  garage.js  workbench.js  selling.js  receipt.js  flipdex.js  menu.js
   tests/                Node's built-in test runner, no packages
 ```
@@ -469,7 +494,7 @@ The four jobs in 1.8, trade levels and DIY bonuses.
 **Done when:** each job works by touch and mouse, pays out, and improves the matching repairs.
 
 ### M3c: Passive income and variety
-Businesses, random events, wanted orders, daily modifiers, weekly themes and collection sets. The first Special items are awarded here.
+Businesses, random events, wanted orders, daily modifiers, weekly themes and collection sets. More Special items are awarded here.
 **Done when:** income builds while away and stops at 4 hours; all 10 events can be triggered in tests; passive income stays under about 35% in a simulated week.
 
 ### M4: Two-player shared page
@@ -507,6 +532,8 @@ The owner approved all three defaults on 2026-12-26.
 - 2026-12-26: **Theme changed to figure skating and M2 built**, not pushed. Choices made: a listing's tier is hidden until you meet the seller; buying discovers an item; Special items cannot be sold; the shelf has 24 spaces; the cash boost for listings is 2.2, because 4 made Rare more common than Uncommon for a player with $5,000; items from the old theme are paid back. The pricing tests now use the new condition names and values. **Next: the owner tries it and approves the push, then M3 is agreed.**
 
 - 2026-12-26: **Julz replaced Dot as the guide**, not pushed. Title screen welcome, tutorial and 12 milestone tips, all in `js/data/julz.js`. Dot keeps the snack bar, now drawn beside the rink. Saves are version 3. The title screen also got layouts for small and sideways phones.
+
+- 2026-12-26: **Julz redesigned and the game restyled**, not pushed. New look, 4 moods, a skating look and 179 lines. Pastel "cozy coquette" style. Three Aurelia Frost items. Choices made: the two Aurelia Specials are awarded now, for one finished category and for half the Flipdex, because couple goals do not exist yet; her scarf stays on the skating look; rank-up lines wait for ranks. The save format did not change.
 
 ## How to deploy
 
