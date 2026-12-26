@@ -1,6 +1,6 @@
 # Flip Rivals: game spec
 
-**Status: M1a, M1b and M2 are built, pushed and live, with Julz and the pastel look. M3 is in progress. Do not push or start the next milestone until the owner says so.**
+**Status: M1a, M1b and M2 are built, pushed and live, with Julz and the pastel look. M3 (ranks, upgrades, daily listings, shop card) is built and committed but not pushed. Do not push or start the next milestone until the owner says so.**
 
 Flip Rivals is a free browser game. You run a figure skating pro-shop and memorabilia dealer, starting from a folding table outside a small local rink. You buy, fix and resell gear, costumes and collectibles. Later the shop grows into a rink-side shop, then a boutique near the big arenas. It is made for two players, "Player 1" and "Player 2", and solo play must be fully fun on its own. The repository is public, so keep real names out of it.
 
@@ -102,7 +102,7 @@ The three skills to master are reading a listing, knowing when to walk away, and
 
 - Every item has **5 inspection spots**. Boots have leather, ankle, tongue, eyelets and sole. Blades have edge, toe picks, plate, chrome and screws.
 - A damaged item has 1, 2 or 3 faults (65%, 27%, 8%), each on a different spot.
-- You get **3 checks** per meeting. Checking a faulty spot finds the fault 70% of the time. Tools raise both numbers.
+- You get **3 checks** per meeting. Checking a faulty spot finds the fault 70% of the time. Lighting and some ranks raise both numbers.
 - **Clues:** each fault has a 60% chance of leaving a hint in the description, such as "I ironed it back on. Twice." for a patch. 20% of listings also carry a misleading hint. Clues tell a good player where to spend checks.
 - A suspiciously low price raises the damage odds, so bargains are a real gamble.
 - Beginner protection: the first 3 purchases cannot have a critical fault.
@@ -131,7 +131,7 @@ After purchase the workbench shows every fault, its value loss and its repair qu
 | Do it yourself | 55% of quote | 80% success on minor, 60% on major, not possible on critical. A failure loses the money and leaves the fault |
 | Sell as is | Free | Faults are shown to buyers and priced in |
 
-From milestone 3, trade levels improve DIY odds and make shop repair cheaper.
+The Repair bench upgrade makes both cheaper and DIY safer. Trade levels come with the mini-games.
 
 ## 1.6 Selling and offers
 
@@ -168,7 +168,8 @@ From milestone 3, trade levels improve DIY odds and make shop repair cheaper.
 | reveals | Rare in the bubble, Epic and up in the spotlight. She skates in for Exotic and Special |
 | appraisal | under the inspection list, one tip per category |
 | milestones | the one-time tips below |
-| rankUp | written and tested, waiting for ranks |
+| rankUp | the message for new ranks |
+| newDay, missedYou | the first visit of a day, and after a longer break. `{name}` becomes the player's name |
 
 - **Tips** show once each, the first time they fit, never during a deal or the tutorial. After one is read, the next waits for another purchase or sale. The save remembers which were read.
 - Dot still runs the snack bar, as a background detail.
@@ -190,23 +191,49 @@ The Golden Skate Guard hides a dedication. Tapping its picture in the Flipdex sh
 | bigFind | an Epic or better item on the table |
 | flipsFew, flipsSome, flipsMany | 5, 15 and 40 flips |
 | cashSome, cashMany | $1,500 and $10,000 in cash |
+| canUpgrade | $700 in cash after a first flip, and no upgrade bought yet |
 | dexSome, dexMany, dexCategory | 10 items, half the Flipdex, one full category |
 
-## 1.7b Ranks and shop growth (proposed, next milestone)
+## 1.7b Ranks, upgrades and the shop card (built in M3)
 
-XP is already counted and saved. The proposal is that ranks become the growth of the shop:
+The **Shop** tab holds the shop card, the rank and the upgrades.
 
-| Ranks | Shop | Opens |
-|---|---|---|
-| 1 to 9 | Folding table | More table spaces, first tools |
-| 10 to 19 | Rink-side shop | Shelves that show items off, regular customers, side jobs |
-| 20 to 30 | Arena boutique | Rare consignments, better buyers |
+**Ranks** are open-ended. XP comes from flips, the XP for each rank comes from a formula, and `js/data/ranks.js` lists what each rank gives. There are 50 to start. Every rank gives exactly one small thing: a title, a ribbon colour for the shop card, a cash gift, or a small bonus. At the last rank XP keeps counting, so new ranks added later are reached at once.
 
-- Every rank gives something: a tool, a space, a decoration or a perk choice.
-- At ranks 5, 10, 15, 20 and 25 choose 1 of 3 perks, such as "+1 check on blades", "sellers have +1 patience" or "first offer is never a lowball".
-- **Tools** bought with cash: flashlight (+5% detection), magnifier (+10% on cards, pins, programs and posters), blade gauge (+15% on blades), pro kit (+1 check).
+- **To add a rank:** add a line to the bottom of `RANKS`. Nothing else. A test does exactly this.
+- Several ranks at once come in one message from Julz. Gifts are paid once (`rankSeen` in the save).
+- Shop stages by rank: 1 Folding table, 10 Rink-side shop, 20 Cozy boutique, 35 Grand boutique. For now they only change the name on the card.
 - Tiers are not locked behind ranks. Your cash already decides what you can buy.
-- **New Season** (optional, from rank 30): restart rank and cash, keep the Flipdex and decorations, and earn a permanent perk slot.
+
+**Upgrades** are bought with cash. `js/data/upgrades.js` holds the tracks, 12 levels each to start.
+
+| Track | First, 6th and 12th price | Each level | At level 12, without ranks |
+|---|---|---|---|
+| Table space | $150, $1,850, $37,000 | 1 more space | 16 spaces |
+| Lighting | $100, $1,050, $17,500 | find bonus 0.07 | checks find 83.7% |
+| Repair bench | $110, $1,150, $19,500 | repair bonus 0.025, DIY bonus 0.05 | shop at 76.9% of the quote, minor DIY 87.5% |
+| Appraisal | $90, $945, $16,000 | point-out bonus 0.10 | an honest seller takes off 49.1% of the repair, up from 36% |
+| Buyer reach | $120, $1,250, $21,000 | buyer bonus 0.06 | up to 6.9 offers a minute, up from 4 |
+
+- **To add a level:** raise `levels`. **To add a track:** add a block. The Shop tab, the save and the price follow.
+- Bonuses can grow forever without breaking the game. Chances close part of the gap to 100% and prices are divided, so no level is wasted and nothing becomes certain or free.
+- `bonuses(state)` in `js/systems/growth.js` adds everything up. Every rule that can be improved asks it.
+
+**Shop card:** player name (20 characters), shop name (26), title and ribbon. It is kept only in the save on this device. The form says a nickname is perfect. Titles and ribbons must be earned.
+
+## 1.7c Plan: move to a bigger rink (NOT built, needs the owner's yes)
+
+A reset you choose, for when the current rink feels small. It replaces the old "New Season" idea.
+
+- **When:** from rank 25, about 13,000 XP. A button appears in the Shop tab. It shows what stays and what goes, and asks twice.
+- **Starts again:** cash (back to $500 plus $250 for each star), rank and XP, upgrades, the table, listings, and shelf items that can be sold.
+- **Stays:** the Flipdex, Special items, up to 3 shelf keepsakes you pick (they can no longer be sold), the shop card, every title and ribbon ever earned, the day streak, records and Julz.
+- **Permanent bonus:** each move earns stars. `stars = floor(sqrt(XP this time / 1,500))`, so rank 25 gives 2, rank 35 gives 4 and rank 50 gives 6. Waiting longer always gives more, but moving earlier is never wrong.
+- **What a star does:** 5% more XP, 3% faster offers and a slightly better chance to find damage (0.02). You keep all of it at every later rink. The total is open-ended for the same reason as above.
+- **Rinks:** a list in `js/data/rinks.js`, such as Puddle Rink, Lantern Lake Rink, Old Mill Ice Hall, The Glass Pavilion. Each has its own title picture colours, two or three new sellers and one house rule, such as "collectors visit more". Past the end of the list the last rink repeats, with stars still counting.
+- **How it fits the code:** `state.rink = { index, stars, keepsakes }` with a save step, a pure `moveRink(state)` in `js/systems/rinks.js`, and stars as a third source in `bonuses()`. Titles and ribbons need an `earned` list, because today they follow from the rank.
+- **Tests it needs:** nothing on the "stays" list changes; more XP never gives fewer stars; moving twice in a row gives nothing; a backup is kept before the move; the contest ignores stars.
+- **Open question for then:** whether both players see each other's rink on the shared page (M4).
 
 ## 1.8 Side jobs
 
@@ -261,7 +288,8 @@ At most one event per 4 minutes of play. None can take cash the player already h
 - **Wanted orders:** "Needs Fine or better boots, pays 110% of estimate, no fee."
 - **Weekly themes:** Sequin Week, Retro Week, Winter Cup Week, Card Craze.
 - **Collection sets:** keep 5 themed items instead of selling them, for a permanent trophy and small perk.
-- There are no login streaks. Missing a day never costs anything.
+- **Built in M3:** new listings at local midnight and three **Daily Deals**. The deals come from the date alone, so both players see the same ones. They ask at most $120, $400 and $1,500, always 85% of the estimate or less, and never hide a critical fault. A deal you are already talking about stays. Nothing changes while you are with a seller or at the workbench.
+- **Day streak, gentle:** each new day gives $15 plus $5 for each day in the streak, up to $50. One or two missed days change nothing. A longer break halves the streak, never clears it, and Julz never mentions what was missed. Changing the clock earns nothing extra.
 
 ## 1.12 Two players
 
@@ -304,7 +332,7 @@ damageChance = min(0.92, baseOdds[tag] * seller.risk * (1 + max(0, 0.85 - askRat
 valueLoss    = fullValue * severityLoss
 repairQuote  = valueLoss * U(0.35, 1.05)
 currentValue = fullValue * max(0.15, 1 - sum of unrepaired severityLoss)
-findChance   = min(0.95, 0.70 + toolBonus + perkBonus)
+findChance   = 1 - 0.30 / (1 + findBonus)
 ```
 
 A repair is worth doing when `repairQuote < valueLoss * 0.95`.
@@ -315,8 +343,9 @@ A repair is worth doing when `repairQuote < valueLoss * 0.95`.
 leverage     = 0.6 * sum of repairQuote for faults you FOUND
 hiddenFloor  = max(askPrice * 0.5, sellerFloor - leverage)
 
-pointing out damage:    seller knew:     drop = max($1, leverage * 0.60, ask * 5%)
-                        did not know:    drop = max($1, leverage * 0.35, ask * 3%)
+pointing out damage:    seller knew:     drop = max($1, leverage * share, ask * 5%)     share 0.60
+                        did not know:    drop = max($1, leverage * share, ask * 3%)     share 0.35
+                        share grows with the bonus: 1 - (1 - share) / (1 + pointOutBonus)
                         ask = ask - drop, and hiddenFloor = lower of (hiddenFloor, new ask)
 cash right now:         +0.20 accept chance on the next offer, if it is at or above hiddenFloor
 bluffed walk-away:      45%: final price = hiddenFloor + 0.35 * (ask - hiddenFloor), otherwise the item is lost
@@ -337,7 +366,7 @@ demand(r)   = 1                              when 0.95 <= r <= 1.05
             = max(0, 1 - (r - 1.05) / 0.30) ^ 1.5     when r > 1.05
             = max(0.6, 1 - (0.95 - r) * 1.5)          when r < 0.95
 
-offersPerMinute = 4 * demand(r) * eventMult
+offersPerMinute = 4 * (1 + buyerBonus) * demand(r)      eventMult comes later
 offersPerHourAway = 6 * demand(r)
 offer       = min(yourPrice * U(buyer.low, buyer.high), recommended * 1.12)
 ```
@@ -357,10 +386,14 @@ Demand at a glance: 100% at the recommended price, 76% at +10%, 35% at +20%, 7% 
 fee       = round(salePrice * 0.05)     local buyer
           = 0                           other player
 profit    = salePrice - fee - pricePaid - repairs
-flipXP    = profit > 0 ? round(12 + 2 * sqrt(profit)) : 5
-xpToNext  = round(40 * rank ^ 1.35)
+flipXP    = (profit > 0 ? 12 + 2 * sqrt(profit) : 5) * (1 + xpBonus)
+xpToNext  = round(25 * rank ^ 1.2)      rank 5 at 307 XP, 10 at 1,604, 25 at 12,926, 50 at 60,759
+upgrade   = base * growth ^ level, rounded to $5, $50 or $500
+repair    = quote / (1 + repairBonus)
+diyChance = 1 - (1 - base) / (1 + diyBonus)
+dayGift   = min($50, $15 + $5 * streak)
 income    = baseIncome * 1.4 ^ (level - 1)
-upgrade   = baseCost * 1.8 ^ (level - 1)
+business  = baseCost * 1.8 ^ (level - 1)
 ```
 
 **Reference test:** paid $3,520, sold for $4,400, fee $220, profit **+$660**.
@@ -376,6 +409,16 @@ A simulation that plays the real game code with the M2 items, one flip at a time
 | Skilled | +38% | 4% | $2,000 | $4,600 | $16,700 |
 
 (Run before the Aurelia program was added, when 96 items could be listed.) All three had about 55 of the 96 Flipdex items after 100 flips, and about 80 of 96 after 200 for the two that make money. The first tutorial listing always leaves room for a profit.
+
+With ranks and upgrades (M3), buying an upgrade whenever it costs less than 15% of the cash:
+
+| Player | Rank after 50, 100 and 200 flips | Upgrade levels after 200 flips |
+|---|---|---|
+| Careless | 6, 8, 10 | none |
+| Average | 7, 10, 13 | 3, 3, 3, 3, 2 |
+| Skilled | 8, 11, 15 | 5, 5, 5, 4, 4 |
+
+Margins stay within 2 points of the table above, so upgrades add comfort and speed, not free money. Daily gifts are not in the simulation.
 
 What it does **not** cover: home repairs, holding out for the best offer on several items at once, or how long a flip takes a real person. Retune with real play.
 
@@ -403,25 +446,28 @@ flip-rivals/
     data/               words and items only, no logic
       items.js  stories.js  makers.js  traits.js  characters.js  text.js
       julz.js           everything the guide says, the one file to edit
+      ranks.js  upgrades.js   the rank table and upgrade tracks, made to be extended
     systems/            pure logic, no page access, testable in Node
       listings.js  damage.js  haggle.js  repair.js  offers.js  dex.js  tutorial.js  tips.js  awards.js
+      growth.js         ranks, upgrades and the bonuses they add up to
+      daily.js  profile.js
     ui/
       art.js  julz.js  sound.js  fx.js  dom.js              shared drawing, sound, motion
-      feed.js  meet.js  garage.js  workbench.js  selling.js  receipt.js  flipdex.js  menu.js
+      feed.js  meet.js  garage.js  workbench.js  selling.js  receipt.js  flipdex.js  menu.js  shop.js
   tests/                Node's built-in test runner, no packages
 ```
 
-Planned later: `systems/ranks.js`, `jobs.js`, `business.js`, `events.js`, `rotation.js`, `contest.js`, and `net/backend.js` with `firestore.rules`.
+Planned later: `systems/rinks.js`, `jobs.js`, `business.js`, `events.js`, `rotation.js`, `contest.js`, and `net/backend.js` with `firestore.rules`.
 
 Rules for the code: `systems/` never touches the page. `ui/` never does maths. Item art is original inline SVG. Everything from a save is checked on load and escaped when shown. Every word the guide says is in `js/data/julz.js`, and a test checks that no line is missing or unused.
 
 ## Saves
 
-- `fliprivals.save` holds `{ app, version, savedAt, state }`. The version is now **3**.
+- `fliprivals.save` holds `{ app, version, savedAt, state }`. The version is now **4**.
 - Saved after every action that changes the game, every 10 seconds of play, and when the page is hidden or closed. Mute and appearance are kept apart in `fliprivals.settings`.
 - On each good load, the save is copied to `fliprivals.save.backup`. If the main save is damaged, that backup loads and the title screen says so. The damaged text is kept in `fliprivals.save.broken`.
 - `decode()` checks every field, so a damaged or edited save is refused instead of breaking the game.
-- **To change the format:** raise `SAVE_VERSION`, add one step to `MIGRATIONS`, never edit an old step, and add a test. Step 1 to 2 pays back items from the old theme and keeps cash, profit, XP and flips. Step 2 to 3 adds the list of tips already read.
+- **To change the format:** raise `SAVE_VERSION`, add one step to `MIGRATIONS`, never edit an old step, and add a test. Step 1 to 2 pays back items from the old theme and keeps cash, profit, XP and flips. Step 2 to 3 adds the list of tips already read. Step 3 to 4 adds upgrades, the last rank seen, the day and the shop card. XP was already counted, so an older game gets its ranks and gifts on the next visit.
 - **Export and import** in the menu: a file or text. Import shows both games side by side first, and keeps the current one as the backup.
 - If a second tab starts playing, the first one stops saving and says so.
 - Later: time away counts only forwards. If the device clock moves back, no income is given.
@@ -484,9 +530,16 @@ Replaced the old M2 at the owner's request. Saves, design system, title screen, 
 
 Moved out of the old M2: ranks, perks, tools, extra table spaces, Daily Deals, midnight refresh and offers while away.
 
-### M3 (proposed): Ranks, shop growth and daily listings
-See 1.7b. XP becomes ranks, the table grows into the rink-side shop, first tools and perks. Midnight refresh, three shared Daily Deals, and offers while away.
-**Done when:** rank unlocks work and survive a reload; the next day gives new listings; both players see the same three deals.
+### M3: Ranks, upgrades, daily listings and the shop card (built)
+See 1.7b and 1.11.
+**Done when:**
+- [x] 50 ranks and 5 upgrade tracks come from data files, and the curves always rise.
+- [x] Adding a rank, a level or a track needs only a data change.
+- [x] Unlocks, upgrades and the shop card survive a reload. Version 1, 2 and 3 saves still load.
+- [x] The next day gives new listings, and both players get the same three deals.
+- [ ] The owner has tried it on a real phone.
+
+Moved on: offers while away (M3c), perk choices and special tools.
 **Then:** both players play for a few days and balance is retuned.
 
 ### M3b: Repair mini-games
@@ -507,7 +560,7 @@ Contest Run, shared seed, 3 attempts, results, trophies and win history.
 **Done when:** both players get identical listings; attempts are limited; the week closes correctly for players in different time zones.
 
 ### M6: Polish and phone controls
-Swipe to dismiss, haptics where supported, add to home screen, offline loading, New Season. Sound, tutorial and reduced motion were built in M2.
+Swipe to dismiss, haptics where supported, add to home screen, offline loading. Sound, tutorial and reduced motion were built in M2.
 **Done when:** a new player finishes a first flip without help; it runs smoothly on both real phones; text contrast is readable in light and dark mode.
 
 ---
@@ -536,6 +589,8 @@ The owner approved all three defaults on 2026-12-26.
 - 2026-12-26: **Julz redesigned and the game restyled.** New look, 4 moods, a skating look and 179 lines. Pastel "cozy coquette" style. Three Aurelia Frost items. Choices made: the two Aurelia Specials are awarded now, for one finished category and for half the Flipdex, because couple goals do not exist yet; her scarf stays on the skating look; rank-up lines wait for ranks. The save format did not change.
 
 - 2026-12-26: The owner approved, and everything above was pushed. The live page has it.
+
+- 2026-12-26: **M3 built,** not pushed. 100 tests. Choices made: upgrades use a formula that never reaches 100%, so tracks can grow forever; XP per rank is a little lower than first proposed (25 x rank ^ 1.2), so sessions of 10 to 15 minutes bring ranks; perk choices and tools became simple bonuses and upgrade tracks; the feed also refreshes for a game that was already running; the day changes at local midnight; Dot's snack bar moved into the rink wall, so its sign fits on every phone; "Everything" has its own row in the Flipdex, so "Rink life" no longer sits alone. **Next: the owner tries it and approves the push, then the next milestone is agreed.**
 
 ## How to deploy
 
