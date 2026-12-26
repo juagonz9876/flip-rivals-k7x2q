@@ -1,6 +1,6 @@
 # Flip Rivals: game spec
 
-**Status: M1a, M1b and M2 (foundation, figure skating theme) are built. M2 is committed but not pushed. Do not push or start the next milestone until the owner says so.**
+**Status: M1a, M1b and M2 are built, pushed and live, with Julz and the pastel look. M3 is in progress. Do not push or start the next milestone until the owner says so.**
 
 Flip Rivals is a free browser game. You run a figure skating pro-shop and memorabilia dealer, starting from a folding table outside a small local rink. You buy, fix and resell gear, costumes and collectibles. Later the shop grows into a rink-side shop, then a boutique near the big arenas. It is made for two players, "Player 1" and "Player 2", and solo play must be fully fun on its own. The repository is public, so keep real names out of it.
 
@@ -529,11 +529,13 @@ The owner approved all three defaults on 2026-12-26.
 - 2026-12-26: Prepared for GitHub: README, .gitignore, .nojekyll, and a test that every file path is relative. Played at a `/flip-rivals-k7x2q/` subpath. `index.html` asks search engines not to list the page. No game changes.
 - 2026-12-26: Pushed to GitHub and live on GitHub Pages. **Next: M2, when the owner says go.**
 
-- 2026-12-26: **Theme changed to figure skating and M2 built**, not pushed. Choices made: a listing's tier is hidden until you meet the seller; buying discovers an item; Special items cannot be sold; the shelf has 24 spaces; the cash boost for listings is 2.2, because 4 made Rare more common than Uncommon for a player with $5,000; items from the old theme are paid back. The pricing tests now use the new condition names and values. **Next: the owner tries it and approves the push, then M3 is agreed.**
+- 2026-12-26: **Theme changed to figure skating and M2 built.** Choices made: a listing's tier is hidden until you meet the seller; buying discovers an item; Special items cannot be sold; the shelf has 24 spaces; the cash boost for listings is 2.2, because 4 made Rare more common than Uncommon for a player with $5,000; items from the old theme are paid back. The pricing tests now use the new condition names and values. 
 
-- 2026-12-26: **Julz replaced Dot as the guide**, not pushed. Title screen welcome, tutorial and 12 milestone tips, all in `js/data/julz.js`. Dot keeps the snack bar, now drawn beside the rink. Saves are version 3. The title screen also got layouts for small and sideways phones.
+- 2026-12-26: **Julz replaced Dot as the guide.** Title screen welcome, tutorial and 12 milestone tips, all in `js/data/julz.js`. Dot keeps the snack bar, now drawn beside the rink. Saves are version 3. The title screen also got layouts for small and sideways phones.
 
-- 2026-12-26: **Julz redesigned and the game restyled**, not pushed. New look, 4 moods, a skating look and 179 lines. Pastel "cozy coquette" style. Three Aurelia Frost items. Choices made: the two Aurelia Specials are awarded now, for one finished category and for half the Flipdex, because couple goals do not exist yet; her scarf stays on the skating look; rank-up lines wait for ranks. The save format did not change.
+- 2026-12-26: **Julz redesigned and the game restyled.** New look, 4 moods, a skating look and 179 lines. Pastel "cozy coquette" style. Three Aurelia Frost items. Choices made: the two Aurelia Specials are awarded now, for one finished category and for half the Flipdex, because couple goals do not exist yet; her scarf stays on the skating look; rank-up lines wait for ranks. The save format did not change.
+
+- 2026-12-26: The owner approved, and everything above was pushed. The live page has it.
 
 ## How to deploy
 
@@ -542,5 +544,5 @@ The owner approved all three defaults on 2026-12-26.
 - **Setup:** GitHub Pages, "Deploy from a branch", branch `main`, folder `/ (root)`. There is no build and no workflow file. `.nojekyll` tells GitHub to serve the files as they are.
 - **To deploy:** run `node --test`, commit, push to `main`. Allow a few minutes, then reload the live page.
 - **Before each push:** check that no real names, emails, keys or private links are in the files, the commit notes or the commit author. Commits are made as "Claude".
-- **Live version right now:** M1b. M2 waits for approval.
+- **Live version right now:** M2 with Julz and the pastel look, pushed on 2026-12-26 up to commit 6a9dee5.
 - **All paths must stay relative.** A path starting with `/` breaks at the subpath. `tests/paths.test.js` checks this.
