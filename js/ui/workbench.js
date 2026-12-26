@@ -1,9 +1,9 @@
 import { SPOTS } from '../data/text.js';
 import { itemById } from '../data/items.js';
-import { money } from '../state.js';
+import { money, shelfFull } from '../state.js';
 import { diyChance, diyCost, valueLost } from '../systems/repair.js';
-import { art } from './art.js';
-import { badge, esc } from './dom.js';
+import { itemArt } from './art.js';
+import { BACK, badge, esc, tierBadge, traits } from './dom.js';
 import { sellingView } from './selling.js';
 
 function faultCard(item, f, state) {
@@ -23,15 +23,15 @@ function faultCard(item, f, state) {
 export function workbenchView(item, state, view) {
   const pins = itemById(item.itemId).spots.map(([spot, x, y]) => {
     const f = item.faults.find((k) => k.spot === spot);
-    return f ? `<span class="pin ${f.repaired ? 'ok' : 'bad'}" style="left:${x / 1.2}%;top:${y / 0.9}%">${f.repaired ? '' : '!'}</span>` : '';
+    return f ? `<span class="pin ${f.repaired ? 'ok' : 'bad'}" style="left:${x / 1.2}%;top:${y / 0.9}%">${f.repaired ? '✓' : '!'}</span>` : '';
   }).join('');
   const open = item.faults.filter((f) => !f.repaired).length;
   return `<div class="meet bench">
     <div class="left">
-      <button class="back" data-act="to-garage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Garage</button>
-      <div class="stage ${item.cat}"><div class="frame">${art(item)}${pins}</div></div>
-      <header><div><h1>${esc(item.title)}</h1>${badge(item.tag)}</div>
-        <p class="prices">Paid <b>${money(item.paid)}</b>${item.repairs ? ` <span>Repairs ${money(item.repairs)}</span>` : ''}</p></header>
+      <button class="back" data-act="to-garage">${BACK}Your table</button>
+      <div class="stage ${item.cat}"><div class="frame">${itemArt(item.itemId, item.tag)}${pins}</div></div>
+      <header><h1>${esc(item.title)}</h1><p class="labels">${tierBadge(item.tier)}${badge(item.tag)}</p>
+        <p class="prices">Paid <b>${money(item.paid)}</b>${item.repairs ? ` <span>Repairs ${money(item.repairs)}</span>` : ''}</p><p class="hint">${esc(itemById(item.itemId).makerName)}. ${traits(item)}.</p></header>
     </div>
     <div class="right">
       <section><h2>Workbench <span>${open ? `${open} to fix` : 'Nothing to fix'}</span></h2>
@@ -39,5 +39,6 @@ export function workbenchView(item, state, view) {
         ${view.benchNote ? `<p class="note">${esc(view.benchNote)}</p>` : ''}
         ${item.sale && open ? '<p class="hint">Take the item down to repair it.</p>' : ''}</section>
       ${sellingView(item, view)}
+      ${item.sale ? '' : `<button data-act="shelve" ${shelfFull(state) ? 'disabled' : ''}>${shelfFull(state) ? 'The shelf is full' : 'Put on the shelf'}</button>`}
     </div></div>`;
 }

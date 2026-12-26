@@ -1,0 +1,66 @@
+/* All movement lives here. Reduced motion turns it off at the bottom. */
+button { transition: background var(--quick), translate var(--quick), box-shadow var(--quick); }
+#title { transition: opacity var(--slow), visibility var(--slow); }
+body[data-title="closed"] #title { opacity: 0; }
+.enter { animation: enter var(--slow) ease-out; }
+@keyframes enter { from { opacity: 0; translate: 0 14px; } }
+dialog[open] { animation: pop var(--slow) cubic-bezier(.2, 1.3, .5, 1); }
+@keyframes pop { from { opacity: 0; scale: .92; } }
+.glow { animation: glow 1.5s ease-in-out infinite; }
+@keyframes glow { 0%, 100% { outline: 4px solid #e2a62c; outline-offset: 2px; } 50% { outline: 4px solid #e2a62c44; outline-offset: 7px; } }
+.glow:not(.main, ul) { border-radius: var(--r3); }
+
+/* Sparkles */
+.sparkles { position: absolute; z-index: 60; pointer-events: none; }
+.sparkles i { position: absolute; width: 22px; height: 22px; margin: -11px; fill: #ffd977; animation: fly 1s calc(var(--d)) cubic-bezier(.1, .7, .4, 1) both; }
+.sparkles i:nth-child(3n) { fill: #ffb3c8; } .sparkles i:nth-child(3n + 1) { fill: #fff; stroke: #7fb4d6; }
+@keyframes fly { 0% { scale: 0; } 25% { scale: var(--s); } 100% { translate: var(--x) var(--y); scale: 0; rotate: 140deg; } }
+
+/* Small spotlight, for Common, Uncommon and Rare */
+.stage.lit::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(circle at 50% 50%, transparent 0 28%, #101a2dee 46%); animation: open-light .5s ease-in both; }
+.stage.uncommon.lit::before { animation-duration: .7s; } .stage.rare.lit::before { animation-duration: .95s; }
+@keyframes open-light { 0% { opacity: 1; background-size: 100% 100%; } 55% { opacity: 1; } 100% { opacity: 0; } }
+.lit .item { animation: hop .6s cubic-bezier(.2, 1.5, .5, 1) both; }
+.rare.lit .item { animation-duration: .95s; }
+@keyframes hop { from { scale: .72; translate: 0 12px; } }
+
+/* Full spotlight, for Epic and above */
+.spotlight { --c: #c79bff; --c2: #8447c9; position: fixed; inset: 0; z-index: 50; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; background: #0e1629; color: #fff6e6; cursor: pointer; outline: 0; animation: fade .2s; }
+@keyframes fade { from { opacity: 0; } }
+.spotlight.common { --c: #d5dce8; --c2: #70798a; } .spotlight.uncommon { --c: #8fe6b4; --c2: #26895a; } .spotlight.rare { --c: #9ccbff; --c2: #2873c4; }
+.spotlight.legendary { --c: #ffd977; --c2: #b0760a; } .spotlight.mythic { --c: #ff9a86; --c2: #cc342b; } .spotlight.exotic { --c: #fff; --c2: #5f8fe0; } .spotlight.special { --c: #ffd3e6; --c2: #e57fb0; }
+.beam { position: absolute; top: -12vh; width: 46vmax; height: 95vh; left: calc(50% - 23vmax); opacity: .5; background: linear-gradient(var(--c), transparent 92%); clip-path: polygon(47% 0, 53% 0, 82% 100%, 18% 100%); transform-origin: 50% 0; }
+.beam.left { animation: sweep-l var(--time) cubic-bezier(.3, 0, .2, 1) both; } .beam.right { animation: sweep-r var(--time) cubic-bezier(.3, 0, .2, 1) both; }
+@keyframes sweep-l { from { rotate: 42deg; opacity: 0; } 30% { opacity: .5; } } @keyframes sweep-r { from { rotate: -42deg; opacity: 0; } 30% { opacity: .5; } }
+.star-item::before { content: ""; position: absolute; left: -12%; right: -12%; bottom: -5%; height: 20%; border-radius: 50%; background: var(--c); opacity: .24; }
+.rays { display: none; position: absolute; left: 50%; top: 40%; width: 180vmax; height: 180vmax; margin: -90vmax; opacity: .32; background: repeating-conic-gradient(var(--c2) 0 9deg, transparent 9deg 20deg); -webkit-mask: radial-gradient(circle, #000 8%, transparent 46%); mask: radial-gradient(circle, #000 8%, transparent 46%); animation: spin 40s linear infinite, fade var(--time); }
+:is(.legendary, .mythic, .exotic) > .rays { display: block; }
+.mythic > .rays { animation-duration: 18s, var(--time); opacity: .5; }
+.exotic > .rays { opacity: .6; background: repeating-conic-gradient(#e5484d 0 10deg, transparent 10deg 20deg, #f0a92c 20deg 30deg, transparent 30deg 40deg, #3fb877 40deg 50deg, transparent 50deg 60deg, #4a97ec 60deg 70deg, transparent 70deg 80deg, #a765e0 80deg 90deg, transparent 90deg 100deg, #ec6aa5 100deg 110deg, transparent 110deg 120deg); }
+@keyframes spin { to { rotate: 360deg; } }
+.star-item { position: relative; width: min(76vw, 400px); animation: rise var(--time) cubic-bezier(.2, 1.2, .4, 1) both; } .star-item svg { position: relative; width: 100%; }
+.legendary .star-item { width: min(82vw, 440px); } .mythic .star-item { width: min(86vw, 470px); } .exotic .star-item { width: min(90vw, 500px); }
+@keyframes rise { 0%, 25% { scale: .2; opacity: 0; translate: 0 70px; } 45% { opacity: 1; } 75% { scale: 1.12; } }
+.star-words { position: relative; max-width: 460px; display: grid; justify-items: center; gap: 8px; text-align: center; animation: words .4s calc(var(--time) * .6) both; }
+@keyframes words { from { opacity: 0; translate: 0 14px; } }
+.star-words h2 { font-size: 34px; justify-content: center; } .star-words .tier { font: 600 21px var(--display); color: var(--c); } .star-words .gem { width: 28px; height: 28px; color: var(--c); } .skip { font-size: 15px; opacity: .8; margin-top: 6px; }
+
+/* Special: no beams. The dark melts into pink and hearts fall like snow. */
+.spotlight.special { background: #f7d3e0; color: #4a1f36; animation: melt 1.4s ease-out; }
+@keyframes melt { from { background: #0e1629; } }
+.special > .beam { display: none; }
+.star-item::before { content: ""; position: absolute; left: -12%; right: -12%; bottom: -5%; height: 20%; border-radius: 50%; background: var(--c); opacity: .24; }
+.spotlight.special::before { content: ""; position: absolute; left: 50%; top: 40%; width: 640px; height: 640px; margin: -320px; border-radius: 50%; background: radial-gradient(circle, #fff 12%, #fff0 66%); animation: breathe 2.8s ease-in-out infinite; }
+@keyframes breathe { 50% { scale: 1.18; } }
+.special .star-item { animation: settle 2.2s ease-out both; } @keyframes settle { from { opacity: 0; scale: 1.5; rotate: -10deg; } }
+.special .star-words .tier, .special .star-words .gem { color: #a82a63; }
+.petals i { position: absolute; top: -30px; left: var(--l); animation: fall 4.5s var(--w) linear infinite; } .petals .gem { width: 22px; height: 22px; color: #e0609a; filter: none; }
+@keyframes fall { to { translate: 40px 110vh; rotate: 220deg; } }
+
+.spotlight.calm, .spotlight.calm * , .spotlight.calm::before { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .stage.lit::before { display: none; }
+  .glow { outline: 4px solid #e2a62c; outline-offset: 3px; }
+  .petals { display: none; }
+}

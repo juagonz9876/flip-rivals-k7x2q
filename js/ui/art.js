@@ -1,56 +1,164 @@
-// Original item pictures as inline SVG, 120 x 90. k = dark ink, w = light, a and b = item colours.
-const INK = '#1d1b22';
-const COLORS = { common: ['#5b6ee1', '#2f3a8f'], uncommon: ['#12a594', '#0b5f57'], rare: ['#f2b01e', '#a8620a'] };
+// Original pictures, drawn as inline SVG. Items are 120 x 90, one drawing per base type.
+// a, b: main colour and shade. t: trim, gold on the better tiers.
+import { SELLERS } from '../data/characters.js';
+import { MAKERS } from '../data/makers.js';
+import { itemById } from '../data/items.js';
+
+const INK = '#26324a';
+const STEEL = '#c4d3df';
+const STEEL2 = '#8fa5b8';
+const CREAM = '#fff6e6';
+const GOLD = '#e6ae3a';
 const c = (x, y, r, f, more = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${more}/>`;
+const e = (x, y, rx, ry, f, more = '') => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" ${more}/>`;
 const r = (x, y, w, h, f, rx = 0, more = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" ${more}/>`;
 const p = (d, f, more = '') => `<path d="${d}" fill="${f}" ${more}/>`;
 const l = (d, s, w = 2) => `<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const many = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
-const eyes = (x, y, gap = 8) => c(x, y, 1.8, INK) + c(x + gap, y, 1.8, INK);
+const star = (x, y, s, f) => p(`M${x} ${y - s}q${s * 0.18} ${s * 0.82} ${s} ${s}q${-s * 0.82} ${s * 0.18} ${-s} ${s}q${-s * 0.18} ${-s * 0.82} ${-s} ${-s}q${s * 0.82} ${-s * 0.18} ${s} ${-s}z`, f);
+const skater = (x, y, k, f) => `<g transform="translate(${x} ${y}) scale(${k})">${c(0, -13, 3.2, f)}${l('M0-9q-1 5 1 9M1 0l1 10M1 0l12-6M-1-7l-9-4M-1-7l9-3', f, 2.6)}${p('M-4-2q5-3 9 0l2 5q-7 2-12-1z', f)}</g>`;
 
-const card = (sky, ground, motif) => (a, b) =>
-  p('M72 12l16 4-13 66-16-3z', '#0002') + r(37, 9, 46, 72, '#fff', 4) + r(40, 12, 40, 66, a, 2) +
-  r(43, 19, 34, 32, sky, 1.5) + p('M43 43q17-8 34 0v8H43z', ground) + motif +
-  r(43, 14, 22, 3, '#fff', 1) + c(75, 15.5, 1.8, '#fff') + r(43, 55, 34, 19, '#fff', 1.5) +
-  r(46, 59, 24, 2, b, 1) + r(46, 63.5, 28, 1.6, '#c9c6d2', 1) + r(46, 67, 20, 1.6, '#c9c6d2', 1);
+const runner = (gold) => p('M42 67h9l1 8H40zM80 67h9l-2 8h-9z', gold ? '#c98d1e' : STEEL2) + p('M33 74h58q8 0 11-7l4 2q-3 11-14 11H36q-6 0-6-3t3-3z', gold ? GOLD : STEEL) + p('M96 73l3 1-1 3 3-1-1 3', STEEL2);
+const boot = (a, b, { top = 9, heel = '#7c5a3c', cuff = null, laces = '#fff', gold = false } = {}) =>
+  runner(gold) + p('M34 60h22v7H36q-2 0-2-2zM62 62h38v4q0 1-1 1H62z', heel) +
+  p(`M38 ${top}q12-4 25 0l2 23q1 7 11 10l14 5q11 4 10 15H34q-1-10 3-20z`, a) +
+  p(`M38 ${top}q5-2 9-2-3 28-1 55H34q-1-10 3-20z`, b, 'opacity=".55"') +
+  p(`M57 ${top - 2}q4 0 6 2l2 23q1 7 11 10l-6 6q-12-5-12-15z`, '#fff', 'opacity=".45"') +
+  (cuff ? r(36, top - 3, 29, 8, cuff, 4) : '') +
+  many(5, (i) => l(`M${57 + (i > 3 ? 6 : 0)} ${top + 7 + i * 7}l8 ${i > 2 ? 3 : 0}`, laces, 2.2)) + l('M66 44q6-6 10-1M66 44q-3 6 3 7', laces, 1.8);
 
-const ART = {
-  emberling: card('#ffe3b8', '#c8553d', p('M60 22q12 10 9 19-3 8-9 8t-9-8q-2-8 4-12 0 4 3 5 0-7 2-12z', '#ff6b35') + p('M60 35q5 5 4 9-1 4-4 4t-4-4q-1-4 4-9z', '#ffd166') + eyes(56, 41)),
-  mossgolem: card('#d7ecd0', '#6a8d4e', r(50, 27, 20, 20, '#7d8a70', 6) + r(45, 33, 7, 13, '#69765d', 3) + r(68, 33, 7, 13, '#69765d', 3) + p('M50 31q4-8 10-6 7-2 10 6-5 3-10 1-6 2-10-1z', '#4f8a3c') + eyes(56, 38)),
-  tidalwyrm: card('#c5e6f7', '#2a7fb8', l('M48 47q-3-12 7-12 9 0 9-7', '#1c6ea4', 7) + c(65, 28, 5.5, '#1c6ea4') + p('M61 24l-3-5 6 3zM70 28l6 1-5 3z', '#8fd3f4') + c(66, 27, 1.5, '#fff') + l('M44 48q4-3 8 0t8 0 8 0 8 0', '#fff', 1.6)),
-  moonmoth: card('#2c2a55', '#1b1938', c(70, 25, 4, '#fdf3c4') + p('M60 36q-14-14-14-3 0 9 14 7zM60 36q14-14 14-3 0 9-14 7z', '#c9b6ff') + p('M60 39q-9 2-7 8 5 1 7-5 2 6 7 5 2-6-7-8z', '#9b83e6') + r(58.8, 32, 2.4, 13, '#fff', 1.2) + c(51, 33, 1.7, '#fdf3c4') + c(69, 33, 1.7, '#fdf3c4')),
-  stormfinch: card('#b9c4da', '#66759a', p('M48 40q4-13 15-11 7 1 8 7l5 2-5 2q-3 7-12 7-7 0-11-7z', '#3d5a98') + p('M50 38q8-3 13 2-4 6-10 4z', '#7da0e0') + c(66, 33, 1.7, '#fff') + p('M53 20l-4 7h4l-3 6 8-8h-4l3-5z', '#ffd43b')),
-  rookie: card('#ffd9c7', '#4c9a5b', p('M48 51q1-12 12-12t12 12z', '#d92f2a') + c(60, 32, 6.5, '#b9764f') + p('M53 31q0-8 7-8t7 8z', INK) + r(60, 29, 12, 2.4, INK, 1.2) + `<text x="60" y="49" font-size="7" font-weight="800" fill="#fff" text-anchor="middle" font-family="sans-serif">7</text>`),
-  clockfox: card('#f3e3cf', '#8d6748', p('M49 24l5 7h12l5-7 1 14-12 11-12-11z', '#c9742c') + p('M60 49l-7-8 7-3 7 3z', '#fff') + eyes(55.5, 36, 9) + c(60, 45, 1.6, INK) + c(70, 45, 4, '#ad8a3a', 'stroke="#6d5418" stroke-width="1.4" stroke-dasharray="1.6 1.2"')),
-  sunserpent: card('#ffb35c', '#b83227', c(60, 33, 9, '#fff1b8') + l('M46 47q2-9 9-6t9-3q4-6-3-9', '#7a1f1f', 5) + c(60, 28, 4, '#7a1f1f') + c(59, 27, 1.3, '#ffe066') + l('M56 29l-4 2', '#fff', 1)),
-
-  speaker: (a, b) => r(24, 25, 72, 46, b, 21) + r(24, 22, 72, 46, a, 21) + c(47, 45, 17, INK) + c(47, 45, 12, '#3a3742') + c(47, 45, 5, '#77727f') + many(4, (i) => many(4, (j) => c(74 + i * 4.6, 38 + j * 4.6, 1.3, INK))) + r(50, 17, 20, 6, INK, 3) + c(55, 20, 1.1, '#fff') + c(65, 20, 1.1, '#fff'),
-  watch: (a, b) => p('M46 27l3-24h22l3 24zM46 61l3 26h22l3-26z', a) + p('M66 3h5l3 24h-6zM68 61h6l-3 26h-5z', b) + r(38, 22, 44, 44, INK, 12) + r(41.5, 25.5, 37, 37, '#0d1524', 9) + r(82, 37, 4, 10, '#77727f', 2) + c(60, 44, 13, 'none', `stroke="#2b3448" stroke-width="3.6"`) + l('M60 31a13 13 0 1 1-12.4 9', a, 3.6) + l('M60 44v-7M60 44l5 3', '#fff', 1.8),
-  headphones: (a, b) => l('M28 54V42a32 32 0 0 1 64 0v12', INK, 7) + l('M31 40a29 29 0 0 1 58 0', '#77727f', 2) + r(20, 45, 20, 33, b, 9) + r(80, 45, 20, 33, b, 9) + r(18, 45, 15, 33, a, 7) + r(87, 45, 15, 33, a, 7) + r(35, 49, 6, 25, INK, 3) + r(79, 49, 6, 25, INK, 3),
-  tablet: (a, b) => r(17, 15, 88, 62, '#0002', 6) + r(15, 13, 88, 62, INK, 6) + r(20, 18, 78, 52, '#e9f0ff', 2) + p('M20 54l20-18 16 14 14-10 28 20v8q0 2-2 2H22q-2 0-2-2z', a) + p('M20 62l26-12 52 16v2q0 2-2 2H22q-2 0-2-2z', b) + c(80, 31, 6, '#ffd166'),
-  camera: (a, b) => r(12, 24, 96, 50, '#0002', 8) + p('M44 21l5-8h22l5 8z', INK) + r(12, 20, 96, 52, INK, 8) + r(12, 32, 96, 24, a) + r(80, 15, 14, 6, '#a5a0ae', 2) + c(60, 47, 23, '#d5d2da') + c(60, 47, 19.5, INK) + c(60, 47, 12, '#24365e') + c(60, 47, 6, b) + c(55, 41, 3.4, '#fff9') + r(18, 24, 12, 5, '#fff8', 1.5),
-  phone: (a, b) => r(41, 7, 42, 80, '#0002', 7) + r(39, 4, 42, 82, INK, 7) + r(42, 7, 36, 76, a, 5) + p('M42 48q18-16 36 0v30q0 5-5 5H47q-5 0-5-5z', b) + r(53, 9.5, 14, 4, INK, 2) + many(8, (i) => r(46.5 + (i % 4) * 7.3, 56 + Math.floor(i / 4) * 9, 5.4, 5.4, '#fff', 1.6, 'opacity=".85"')) + r(52, 79, 16, 1.6, '#fff', 0.8),
-  drone: (a, b) => l('M26 28l68 32M94 28L26 60', INK, 5) + [[26, 26], [94, 26], [26, 60], [94, 60]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="19" ry="4.5" fill="#0003"/>` + c(x, y, 4, INK)).join('') + r(43, 30, 34, 26, a, 9) + r(43, 44, 34, 12, b, 6) + r(52, 34, 16, 3, '#fff', 1.5) + r(52, 57, 16, 13, INK, 4) + c(60, 63.5, 4.4, '#4c7bd9') + c(58.6, 62, 1.3, '#fff'),
-  laptop: (a, b) => r(24, 10, 72, 48, INK, 4) + r(28, 14, 64, 40, a, 1.5) + p('M28 44l22-16 18 14 24-18v28q0 2-2 2H30q-2 0-2-2z', b) + p('M20 58h80l10 18q1 4-3 4H13q-4 0-3-4z', '#c8c5cf') + p('M27 61h66l5 9H22z', '#4a4653') + p('M50 72h20l2 5H48z', '#a29eac'),
-
-  alternator: (a, b) => c(60, 47, 31, '#6b6773') + c(60, 47, 26, '#b9b5c1') + many(8, (i) => `<path d="M60 26l4 11h-8z" fill="#4a4653" transform="rotate(${i * 45} 60 47)"/>`) + c(60, 47, 12, a) + c(60, 47, 6, INK) + p('M22 16h16l6 12-10 6-14-10z', '#8d8996') + c(28, 23, 3.4, INK) + r(80, 16, 16, 12, b, 2) + l('M96 22q10 0 10 10', '#d92f2a', 2.6),
-  headlight: (a, b) => p('M12 40q6-22 40-24l50-2q8 0 6 9l-8 40q-2 8-11 7L42 66Q16 62 12 40z', INK) + p('M17 40q6-17 36-19l46-2-9 44-47-3Q21 56 17 40z', '#dbe9f5') + c(42, 41, 14, '#7d8794') + c(42, 41, 10.5, '#f6fbff') + c(42, 41, 5, a) + c(72, 42, 11, '#7d8794') + c(72, 42, 8, '#f6fbff') + c(72, 42, 3.6, b) + p('M25 33q8-9 26-10l-2 4q-14 1-20 8z', '#fff'),
-  radiator: (a, b) => r(12, 14, 14, 62, INK, 4) + r(94, 14, 14, 62, INK, 4) + r(26, 18, 68, 54, '#b9b5c1') + many(11, (i) => r(26, 21 + i * 4.7, 68, 1.9, '#77727f')) + many(8, (i) => r(33 + i * 8, 18, 1.4, 54, '#e4e1ea')) + r(15, 9, 8, 6, a, 1.5) + r(4, 24, 9, 9, b, 2) + r(107, 58, 9, 9, b, 2),
-  exhaust: (a, b) => l('M6 62h14l12-16h14', '#8d8996', 8) + l('M6 60h13l12-16h14', '#d5d2da', 2) + r(42, 26, 50, 32, '#a5a0ae', 15) + r(46, 30, 42, 6, '#e4e1ea', 3) + r(56, 40, 22, 9, a, 2) + l('M90 38h14M90 50h14', '#8d8996', 9) + `<ellipse cx="107" cy="38" rx="4" ry="6" fill="${b}"/><ellipse cx="107" cy="50" rx="4" ry="6" fill="${b}"/><ellipse cx="107.5" cy="38" rx="2.2" ry="4" fill="${INK}"/><ellipse cx="107.5" cy="50" rx="2.2" ry="4" fill="${INK}"/>` + l('M58 26v-8h8M70 58v7h8', INK, 3),
-  coilovers: (a, b) => [42, 78].map((x) => r(x - 3, 8, 6, 74, '#8d8996', 2) + r(x - 13, 11, 26, 6, INK, 2) + r(x - 7, 46, 14, 30, b, 3) + many(5, (i) => l(`M${x - 11} ${22 + i * 6.4}l22 3.6`, a, 4.4)) + r(x - 11, 52, 22, 5, INK, 1.5) + many(3, (i) => r(x - 7, 61 + i * 4, 14, 1.4, '#fff7')) + c(x, 80, 5.5, INK) + c(x, 80, 2.2, '#d5d2da')).join(''),
-  brakes: (a, b) => c(52, 47, 36, '#8d8996') + c(52, 47, 33, '#cfccd6') + many(12, (i) => `<g transform="rotate(${i * 30} 52 47)">${c(52, 21, 1.8, '#77727f')}${c(56, 27, 1.6, '#77727f')}</g>`) + c(52, 47, 16, '#6b6773') + c(52, 47, 7, INK) + many(5, (i) => `<g transform="rotate(${i * 72} 52 47)">${c(52, 36, 1.9, '#e4e1ea')}</g>`) + p('M76 15q26 12 24 34-1 18-19 29l-9-13q9-7 10-17 0-11-14-20z', b) + p('M78 14q24 12 22 33-1 16-17 27l-8-11q9-7 10-17 0-11-13-20z', a) + c(90, 36, 4, '#fff8') + c(89, 55, 4, '#fff8'),
-  seat: (a, b) => p('M42 10q18-8 36 0l7 40-4 14H39l-4-14z', INK) + p('M47 13q13-5 26 0l3 38H44z', a) + r(50, 18, 7, 4, INK, 2) + r(63, 18, 7, 4, INK, 2) + p('M32 50q-4 0-3 6l4 16q1 4 5 4h44q4 0 5-4l4-16q1-6-3-6l-8 10H40z', INK) + p('M43 56h34l5 14H38z', b) + l('M60 14v36', '#fff5', 1.6) + r(32, 78, 56, 4, '#8d8996', 2),
-  turbo: (a, b) => r(56, 34, 24, 20, '#6b6773', 3) + r(60, 54, 10, 12, a, 2) + c(88, 44, 22, '#8a5a44') + c(88, 44, 14, '#6f4433') + r(82, 60, 20, 16, '#6f4433', 3) + c(40, 44, 28, '#b9b5c1') + p('M40 16h30v11H48z', '#b9b5c1') + r(68, 13, 5, 17, '#8d8996', 1.5) + c(40, 44, 19, '#77727f') + c(40, 44, 16, INK) + many(8, (i) => `<path d="M40 44q3-9 10-12l-3 9z" fill="#e4e1ea" transform="rotate(${i * 45} 40 44)"/>`) + c(40, 44, 3.6, b),
+const bladeArt = (a, b, { picks = 3, curl = false, short = false, gold = false } = {}) => {
+  const m = gold ? GOLD : STEEL; const m2 = gold ? '#b57a14' : STEEL2; const x = short ? 26 : 14;
+  return r(24, 20, 34, 8, a, 3) + r(66, 16, 40, 8, a, 3) + many(3, (i) => c(31 + i * 10, 24, 1.8, INK) + c(73 + i * 13, 20, 1.8, INK)) +
+    p('M34 28h14l4 24H32zM74 24h20l-8 28H72z', b) + p('M36 28h5l2 24h-9zM77 24h6l-5 28h-5z', '#fff', 'opacity=".35"') +
+    p(`M${x} 52h82q8 0 12-12l5 2q-2 24-20 24H${x + 4}q-8 0-8-7t4-7z`, m) + p(`M${x - 2} 61q0 5 6 5h${89 - x}q12 0 17-10-6 5-16 5z`, m2) +
+    many(picks, (i) => p(`M${103 + i * 3} ${60 - i * 5}l6 1-3 5z`, m2)) + (curl ? l('M20 52q-12-2-9-12 6-5 9 1-1 4-4 2', m, 4) : '') + l(`M${x + 8} 56h60`, '#fff', 1.6);
 };
 
-const WEAR = { 'Like New': 0, Good: 1, Fair: 3, Rough: 6, 'For Parts': 9 };
+const dress = (a, b, t, { skirt = 0, sleeves = true } = {}) => {
+  const hem = skirt === 2 ? 'M48 44h24l22 38q-10-5-17 1-8-6-17 0-9-6-17 0-7-6-17-1z' : 'M47 44h26l17 20q-7 4-12 2-6 5-18 5t-18-5q-5 2-12-2z';
+  return l('M60 8v-3q4-1 3-4', INK, 1.8) + p('M42 14l18-6 18 6-2 2-16-4-16 4z', '#a98a63') +
+    (sleeves ? p('M46 15l-12 16 6 4 9-10zM74 15l12 16-6 4-9-10z', '#fff', 'opacity=".5"') + p('M34 31l-3 5 6 4 3-5zM86 31l3 5-6 4-3-5z', a) : '') +
+    p(hem, b) + p(skirt === 2 ? 'M50 44h20l8 36q-6-3-10 2-4-3-8-2-9 0-10-4z' : 'M50 44h20l10 22q-8 5-20 5-12 0-18-5z', a) +
+    p('M46 14q7 9 14 9t14-9l3 14-5 17H48l-5-17z', a) + p('M46 14q-2 8-3 14l5 17h6q-6-14-4-27z', b, 'opacity=".6"') +
+    many(7, (i) => star(48 + i * 4, 27 + Math.abs(3 - i) * -1.6 + 5, 2, t)) + many(5, (i) => star(44 + i * 8, 58 + (i % 2) * 5, 1.8, t));
+};
 
-export function art(listing) {
-  const [a, b] = COLORS[listing.variant];
-  const marks = many(WEAR[listing.tag], (i) => {
-    const isCard = listing.cat === 'cards';
-    const x = (isCard ? 42 : 36) + ((i * 37) % (isCard ? 30 : 50)); const y = 24 + ((i * 23) % 44);
-    return l(`M${x} ${y}l${4 + (i % 3) * 2} ${i % 2 ? 3 : -3}`, i % 2 ? '#fff9' : '#0005', 0.9);
+const cardArt = (sky, motif, a, b, t) => p('M74 12l14 4-13 66-15-3z', '#26324a', 'opacity=".18"') + r(37, 9, 46, 72, CREAM, 4) + r(40, 12, 40, 66, a, 2.5) +
+  r(43, 20, 34, 34, sky, 2) + motif + r(43, 14, 24, 3.4, CREAM, 1.5) + star(74, 16, 3.4, t) + r(43, 57, 34, 18, CREAM, 2) + r(46, 61, 22, 2.4, b, 1) + r(46, 66, 28, 1.8, '#b8c0cf', 1) + r(46, 70, 18, 1.8, '#b8c0cf', 1);
+
+const medal = (a, b, m, m2) => p('M38 4h14l12 36H52zM82 4H68L56 40h12z', a) + p('M43 4h4l12 36h-4zM77 4h-4L61 40h4z', b) + r(54, 36, 12, 7, m2, 2) +
+  c(60, 62, 22, m2) + c(60, 61, 20.5, m) + c(60, 61, 16, m2, 'opacity=".35"') + skater(58, 66, 1, CREAM) + p('M43 52q5-10 15-11-9 4-13 14z', '#fff', 'opacity=".6"');
+
+const sheet = (a, b, inner) => p('M36 10l50-3 3 76-50 1z', '#26324a', 'opacity=".16"') + r(33, 7, 54, 74, a, 2) + inner;
+
+const jacket = (a, b, t, inner = '') => p('M44 14l-20 10-8 40 12 4 8-26v36h48V42l8 26 12-4-8-40-20-10q-16 9-32 0z', a) + p('M44 14l-20 10-8 40 6 2 12-36 4 48h22V22q-8-1-16-8z', b, 'opacity=".45"') +
+  p('M44 14q16 9 32 0l-4 9q-12 5-24 0z', t) + l('M60 23v55', CREAM, 2) + r(16, 61, 13, 6, t, 2, 'transform="rotate(18 22 64)"') + r(91, 61, 13, 6, t, 2, 'transform="rotate(-18 98 64)"') + r(36, 73, 48, 5, t, 2) + inner;
+
+const wood = (y = 72) => r(38, y, 44, 12, '#6d4630', 3) + r(38, y, 44, 4, '#8e6044', 2);
+
+const ART = {
+  practice: (a, b, t) => boot(a, b, { cuff: t }),
+  freestyle: (a, b, t) => boot(a, b, { top: 6, heel: INK }) + star(48, 24, 6, t),
+  rental: (a, b) => boot(a, b, { laces: '#f4d35e' }) + c(47, 24, 7.5, CREAM) + `<text x="47" y="28" font-size="11" font-weight="700" text-anchor="middle" fill="${INK}" font-family="sans-serif">9</text>`,
+  dance: (a, b, t) => boot(a, b, { top: 20, heel: INK }) + l('M39 26q10-3 24 0', t, 2.4),
+
+  starter: (a, b) => bladeArt(a, b, { picks: 1 }),
+  jump: (a, b) => bladeArt(a, b, { picks: 4 }),
+  slim: (a, b) => bladeArt(a, b, { picks: 2, short: true }),
+  figure: (a, b) => bladeArt(a, b, { picks: 1, curl: true, gold: true }),
+
+  hard: (a, b, t) => p('M16 26h88q8 0 8 9v16q0 9-8 9H16q-8 0-8-9V35q0-9 8-9z', b) + p('M16 26h88q8 0 8 9v8H8v-8q0-9 8-9z', a) + r(20, 32, 80, 5, INK, 2.5) + l('M48 50q3-6 6 0t6 0 6 0 6 0', STEEL, 2.6) + many(8, (i) => r(16 + i * 11.6, 60, 7, 4, INK, 1)) + star(26, 49, 4, t) + star(96, 49, 4, t),
+  soaker: (a, b, t) => p('M20 34q-8 2-9 14t10 14q40 8 78 0 12-2 11-15t-11-14q-20 4-39 3t-40-2z', a) + p('M11 50q1 11 10 12 40 8 78 0 11-2 11-13-14 8-50 8t-49-7z', b, 'opacity=".6"') + r(40, 28, 42, 12, t, 6) + many(6, (i) => l(`M${45 + i * 6.4} 30v8`, '#fff', 1.4)) + many(7, (i) => c(22 + i * 13, 50 + (i % 2) * 5, 1.7, CREAM)) + c(100, 45, 2, INK) + l('M94 52q5 4 10 0', INK, 1.8),
+  glow: (a, b) => many(3, (i) => e(60, 46, 56 - i * 7, 30 - i * 4, '#ffe38a', 'opacity=".22"')) + r(12, 32, 96, 26, b, 12) + r(12, 32, 96, 15, a, 9) + many(6, (i) => c(24 + i * 14.4, 45, 5, ['#ff8fb0', '#ffe066', '#8fe3ff'][i % 3]) + c(22.6 + i * 14.4, 43.4, 1.6, '#fff')) + r(48, 58, 24, 5, INK, 2),
+
+  pdress: (a, b, t) => dress(a, b, t, { sleeves: false }),
+  cdress: (a, b, t) => dress(a, b, t),
+  gown: (a, b, t) => dress(a, b, t, { skirt: 2 }),
+  show: (a, b, t) => e(60, 60, 27, 26, a) + e(60, 64, 17, 19, CREAM) + c(60, 27, 20, a) + c(44, 12, 6, a) + c(76, 12, 6, a) + c(44, 12, 3, b) + c(76, 12, 3, b) + e(60, 33, 9, 7, CREAM) + c(53, 24, 2.6, INK) + c(67, 24, 2.6, INK) + e(60, 30, 3.4, 2.4, INK) + p('M42 44q18 10 36 0l-1 6q-17 8-34 0z', t) + p('M70 48l9 15-6 2-7-15z', t) + p('M34 54q-14 2-12 14 7 3 14-5zM86 54q14-4 12-16-8-2-15 8z', a) + r(42, 82, 14, 6, b, 3) + r(64, 82, 14, 6, b, 3),
+
+  club: (a, b, t) => r(30, 8, 60, 74, CREAM, 5) + r(30, 8, 60, 10, b, 5) + c(60, 48, 21, '#26324a', 'opacity=".15"') + c(60, 46, 21, t) + c(60, 46, 18, a) + p('M44 50q16-7 32 0-5 11-16 11t-16-11z', CREAM) + star(60, 39, 8, CREAM),
+  event: (a, b, t) => r(30, 8, 60, 74, '#d8e8f3', 5) + r(36, 70, 48, 4, b, 2) + p('M60 16l24 14v24L60 68 36 54V30z', t) + p('M60 20l20 12v20L60 64 40 52V32z', a) + many(6, (i) => `<g transform="rotate(${i * 60} 60 42)">${l('M60 42V28M60 33l-4-4M60 33l4-4', CREAM, 2.2)}</g>`),
+  lanyard: (a, b, t) => p('M34 4h9l17 40-6 6zM86 4h-9L60 44l6 6z', b) + r(54, 42, 12, 9, STEEL2, 3) + r(34, 50, 52, 34, CREAM, 5) + c(47, 61, 7, a) + star(47, 61, 4.5, CREAM) + p('M66 54l8 13H58z', '#d9577e') + r(74, 70, 9, 9, '#5a7fc4', 2) + c(60, 76, 5, t) + c(40, 24, 5, t) + c(78, 28, 5, '#6fbfb2') + c(46, 38, 4, '#d9577e'),
+
+  card: (a, b, t) => cardArt('#d5eaf6', p('M43 48q17-6 34 0v6H43z', '#fff') + skater(58, 42, 1.15, b), a, b, t),
+  team: (a, b, t) => cardArt('#fbdfe6', p('M43 48q17-5 34 0v6H43z', '#fff') + skater(49, 43, 0.75, a) + skater(60, 41, 0.85, '#d9577e') + skater(71, 43, 0.75, a), a, b, t),
+  pack: (a, b, t) => p('M36 12h48v66H36z', a) + p('M36 12h16L40 78h-4z', '#fff', 'opacity=".28"') + p('M36 12l3-5 3 5 3-5 3 5 3-5 3 5 3-5 3 5 3-5 3 5 3-5 3 5 3-5 3 5 3-5 3 5v6H36z', b) + r(36, 74, 48, 6, b) + c(60, 42, 15, t) + star(60, 42, 13, CREAM) + r(43, 62, 34, 5, CREAM, 2),
+
+  program: (a, b, t) => p('M34 12l28 5v66l-28-5z', b) + p('M88 9l-26 8v66l26-8z', a) + p('M66 20l18-5v26l-18 5z', '#d5eaf6') + skater(74, 36, 0.8, b) + l('M67 55l16-5M67 61l16-5M67 67l10-3', CREAM, 2) + star(82, 68, 3.5, t),
+  showbook: (a, b, t) => p('M40 10l48 5-6 70-48-5z', '#26324a', 'opacity=".16"') + r(35, 8, 50, 72, a, 3) + r(35, 8, 7, 72, b, 2) + p('M46 34q3-18 18-18t18 18q-18 8-36 0z', t) + c(64, 46, 11, '#f0ddc2') + c(55, 37, 4, '#f0ddc2') + c(73, 37, 4, '#f0ddc2') + c(60, 45, 1.6, INK) + c(68, 45, 1.6, INK) + e(64, 50, 2.6, 1.8, INK) + r(47, 65, 34, 4, CREAM, 2) + r(52, 72, 24, 2.6, CREAM, 1),
+  ticket: (a, b, t) => `<g transform="rotate(-8 60 45)">` + p('M14 26h74v38H14q0-6-5-6v-5q5 0 5-4t-5-4v-5q5 0 5-4z', a) + p('M88 26l4 3-3 4 4 3-3 4 4 4-4 4 3 4-3 4 3 4-5 4z', a) + p('M14 26h74v7H14z', b) + star(28, 49, 9, t) + r(42, 39, 38, 4, CREAM, 2) + r(42, 47, 28, 3, CREAM, 1.5) + r(42, 54, 34, 3, CREAM, 1.5) + '</g>',
+
+  local: (a, b, t, m) => medal(a, b, m ?? '#d08a4e', '#94592a'),
+  major: (a, b, t) => medal('#5a7fc4', CREAM, a, b) + many(10, (i) => `<g transform="rotate(${i * 36} 60 61)">${c(60, 43, 1.4, t)}</g>`),
+  rosette: (a, b, t) => p('M46 50l-8 34 10-5 7 7 5-34zM74 50l8 34-10-5-7 7-5-34z', b) + many(14, (i) => `<g transform="rotate(${i * 25.7} 60 36)">${e(60, 14, 6.5, 9, i % 2 ? a : b)}</g>`) + c(60, 36, 18, CREAM) + c(60, 36, 15, t) + star(60, 36, 11, CREAM),
+
+  tour: (a, b, t) => sheet('#2b3d63', b, p('M33 50q27-12 54 0v31H33z', '#d5eaf6') + c(73, 21, 8, '#fff3cf') + p('M44 7l10 46H34z', '#fff', 'opacity=".14"') + skater(59, 56, 1.5, a) + r(40, 69, 40, 5, a, 2) + star(43, 18, 3, t) + star(52, 28, 2.4, t)),
+  signed: (a, b, t) => sheet(CREAM, b, r(37, 11, 46, 46, a) + p('M37 45q23-9 46 0v12H37z', '#fff') + skater(58, 46, 1.6, b) + l('M56 70q4-9 6 0t6-2q3-7 5 1t9-4', INK, 2) + r(39, 62, 14, 3, t, 1.5)),
+  photo: (a, b) => r(20, 12, 80, 62, '#7b4f35', 3) + r(24, 16, 72, 54, '#a26f4b', 2) + r(29, 21, 62, 44, '#e6d9bd') + p('M29 54q31-9 62 0v11H29z', '#fff') + skater(44, 54, 1.05, '#6f5f4a') + skater(60, 53, 1.15, '#54473a') + skater(76, 54, 1.05, '#6f5f4a') + p('M29 21h22L36 65h-7z', '#fff', 'opacity=".35"'),
+
+  clubjacket: (a, b, t) => jacket(a, b, t, c(72, 38, 6, CREAM) + star(72, 38, 4.5, t)),
+  teamjacket: (a, b, t) => jacket(a, b, t, l('M40 48q20 10 40 0M40 55q20 10 40 0', CREAM, 3) + star(74, 36, 6, t)),
+  legwarmers: (a, b, t) => [44, 76].map((x) => p(`M${x - 11} 10h22l2 64q-13 6-26 0z`, a) + many(4, (i) => r(x - 12, 22 + i * 13, 24, 6, i % 2 ? t : CREAM, 1)) + many(6, (i) => l(`M${x - 9 + i * 3.6} 8v6M${x - 10 + i * 4} 72v6`, b, 1.8))).join(''),
+
+  cup: (a, b, t) => l('M42 18q-16-2-14 12t18 12M78 18q16-2 14 12t-18 12', b, 5) + p('M38 10h44q0 40-17 44v10h-10V54Q38 50 38 10z', a) + p('M38 10h12q-1 34 8 44v10h-3V54Q38 50 38 10z', b, 'opacity=".5"') + e(60, 10, 22, 4, '#fff3cf') + star(62, 28, 9, CREAM) + wood(66) + r(50, 71, 20, 4, t, 1),
+  crystal: (a, b, t) => p('M60 4l20 24-8 38H48l-8-38z', a) + p('M60 4L40 28l8 38 8-36z', '#fff', 'opacity=".55"') + p('M60 4l20 24-8 38-8-36z', b, 'opacity=".55"') + p('M56 30h8l-4 36z', '#fff', 'opacity=".7"') + star(76, 14, 6, '#fff') + star(38, 46, 4, '#fff') + wood(66) + r(52, 71, 16, 4, t, 1),
+  swan: (a, b, t) => e(56, 54, 30, 14, a) + p('M30 50q8-24 34-20-4 14-14 22z', b) + p('M36 50q8-16 26-16-6 10-14 16z', '#fff', 'opacity=".6"') + l('M80 54q12-10 4-24-6-12 4-16', a, 7) + c(88, 14, 5.5, a) + p('M92 12l10 3-9 3z', '#f0c457') + c(89, 13, 1.3, INK) + l('M32 60q22 8 46 0', '#fff', 1.8) + star(40, 24, 5, '#fff') + star(100, 40, 4, '#fff') + r(26, 68, 68, 5, STEEL, 2.5) + r(44, 73, 32, 10, '#6d4630', 3) + r(52, 75, 16, 4, t, 1),
+  statue: (a, b, t) => skater(57, 42, 2.5, b) + skater(56, 41, 2.5, a) + p('M44 66h32l4 6H40z', t) + wood(72) + star(86, 16, 5, CREAM),
+
+  thermos: (a, b, t) => l('M76 34q14 0 14 14t-14 14', INK, 5) + r(44, 20, 34, 64, a, 6) + r(44, 20, 10, 64, b, 5) + r(47, 6, 28, 16, INK, 4) + r(47, 6, 28, 5, '#4a5a78', 3) + r(44, 40, 34, 5, t) + r(44, 66, 34, 5, t) + star(62, 55, 7, CREAM) + l('M54 2q-3-3 0-5', STEEL2, 2),
+  bag: (a, b, t) => l('M42 28q0-20 18-20t18 20', INK, 4.5) + r(20, 26, 80, 50, a, 12) + p('M20 58h80v6q0 12-12 12H32q-12 0-12-12z', b) + l('M28 36h64', CREAM, 2.4) + r(84, 33, 5, 8, t, 2) + r(66, 44, 24, 18, CREAM, 4) + star(78, 53, 7, a) + c(36, 78, 6, INK) + c(84, 78, 6, INK) + c(36, 78, 2.4, STEEL) + c(84, 78, 2.4, STEEL),
+  tape: (a, b, t) => r(20, 17, 80, 56, '#26324a', 5, 'opacity=".16" transform="translate(3 3)"') + r(20, 17, 80, 56, a, 5) + r(27, 23, 66, 32, CREAM, 3) + r(27, 23, 66, 6, t, 2) + r(36, 36, 48, 15, INK, 7) + c(46, 43.5, 5.4, CREAM) + c(74, 43.5, 5.4, CREAM) + c(46, 43.5, 2, INK) + c(74, 43.5, 2, INK) + p('M36 73l4-13h40l4 13z', b) + [[26, 22], [94, 22], [26, 68], [94, 68]].map(([x, y]) => c(x, y, 1.6, STEEL)).join(''),
+  plush: (a, b, t) => e(60, 64, 22, 20, a) + e(60, 67, 13, 13, CREAM) + c(60, 32, 20, a) + p('M42 22l-4-16 15 7zM78 22l4-16-15 7z', a) + p('M43 18l-2-8 8 4zM77 18l2-8-8 4z', CREAM) + e(60, 38, 10, 8, CREAM) + c(52, 30, 2.6, INK) + c(68, 30, 2.6, INK) + c(51.2, 29, 0.9, '#fff') + c(67.2, 29, 0.9, '#fff') + e(60, 35, 3, 2.2, INK) + p('M44 48q16 8 32 0l-1 6q-15 6-30 0z', t) + e(38, 60, 7, 10, b) + e(82, 60, 7, 10, b) + e(48, 83, 9, 5, b) + e(72, 83, 9, 5, b),
+};
+
+const TRIM = { common: '#f6d9c2', uncommon: '#bfe3cf', rare: '#b9d9f5' };
+const WEAR = { Mint: 0, Fine: 1, Worn: 4, Rusty: 9 };
+
+export function itemArt(itemId, tag = 'Mint') {
+  const item = itemById(itemId);
+  const [a, b] = item.colors ?? MAKERS[item.maker].colors;
+  const marks = many(WEAR[tag], (i) => {
+    const x = 44 + ((i * 37) % 30); const y = 24 + ((i * 23) % 42);
+    return tag === 'Rusty' && i % 2 ? c(x, y, 1.2 + (i % 3) * 0.7, '#a4582c', 'opacity=".75"') : l(`M${x} ${y}l${4 + (i % 3) * 2} ${i % 2 ? 3 : -3}`, i % 2 ? '#ffffff99' : '#26324a66', 0.9);
   });
-  return `<svg viewBox="0 0 120 90" aria-hidden="true" focusable="false">${ART[listing.itemId](a, b)}${marks}</svg>`;
+  return `<svg class="item" viewBox="0 0 120 90" aria-hidden="true" focusable="false">${ART[item.art ?? item.type](a, b, TRIM[item.tier] ?? '#ffd977')}${marks}</svg>`;
 }
+
+// The same drawing in one flat colour, for items not found yet.
+export const silhouette = (itemId) => itemArt(itemId)
+  .replace(/<text.*?<\/text>/g, '').replace(/ opacity="[^"]*"/g, '')
+  .replace(/(fill|stroke)="(?!none)[^"]*"/g, '$1="currentColor"').replace('class="item"', 'class="item unknown"');
+
+// Tier shapes, so a tier never depends on colour alone.
+const SHAPES = {
+  common: '<circle cx="12" cy="12" r="7.5"/>',
+  uncommon: '<path d="M12 3.5 21 19.5H3z"/>',
+  rare: '<path d="M12 2.5 20 12l-8 9.5L4 12z"/>',
+  epic: '<path d="M12 2.5l9.3 6.8-3.6 11H6.3l-3.6-11z"/>',
+  legendary: '<path d="M12 1.8l3.1 6.6 7.1.9-5.2 5 1.3 7.2L12 18l-6.3 3.5L7 14.3l-5.2-5 7.1-.9z"/>',
+  mythic: '<path d="M12.5 1.5c1 4 6.5 6.500 6.500 13a7 7 0 0 1-14 0c0-3 1.500-5 3.200-6.500.3 2 1 3 2.300 3.500-.7-4 .3-7.500 2-10z"/>',
+  exotic: '<path d="M12 2v20M3.300 7l17.400 10M20.700 7 3.300 17M12 6 9 3.500M12 6l3-2.500M12 18l-3 2.500M12 18l3 2.500M6.800 9 3 9.800M17.200 9l3.800.8M6.800 15 3 14.200M17.200 15l3.800-.8" fill="none" stroke-width="2.600" stroke-linecap="round"/>',
+  special: '<path d="M12 21C5 15.500 2.500 12.300 2.500 8.600A5 5 0 0 1 12 6.500a5 5 0 0 1 9.500 2.100C21.500 12.300 19 15.500 12 21z"/>',
+  hidden: '<path d="M7.500 9a4.500 4.500 0 1 1 6.500 4c-1.500.8-2 1.500-2 3M12 20v.2" fill="none" stroke-width="3" stroke-linecap="round"/>',
+};
+export const tierIcon = (tier) => `<svg class="gem ${tier}" viewBox="0 0 24 24" aria-hidden="true">${SHAPES[tier]}</svg>`;
+
+// A small round portrait. look: [hair, skin, clothes, extra]
+export function portrait(look) {
+  const [hair, skin, clothes, extra] = look;
+  const extras = {
+    scarf: r(13, 31, 22, 7, '#d9577e', 3.5) + r(28, 34, 6, 10, '#c04269', 2.5),
+    cap: p('M12 18q0-11 12-11t12 11z', clothes) + r(11, 16, 26, 4, INK, 2),
+    hat: p('M12 18q0-12 12-12t12 12z', clothes) + r(10, 15, 28, 6, CREAM, 3) + c(24, 5, 4, CREAM),
+    bun: c(24, 5, 5.5, hair),
+    glasses: c(19, 23, 4.2, 'none', `stroke="${INK}" stroke-width="1.6"`) + c(29, 23, 4.2, 'none', `stroke="${INK}" stroke-width="1.6"`) + l('M23 23h2', INK, 1.4),
+    beard: p('M14 24q1 14 10 14t10-14q-3 5-10 5t-10-5z', hair),
+  };
+  return `<svg class="face" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#d5e8f4"/>${p('M6 48q1-14 18-14t18 14z', clothes)}${extra === 'bun' ? extras.bun : ''}${p('M12 24q-1-16 12-16t12 16l-2 8H14z', hair)}${e(24, 23.5, 10, 11.5, skin)}${p('M14 20q3-8 12-8 7 0 8 8-7 0-11-5-3 5-9 5z', hair)}${c(19.5, 23, 1.5, INK)}${c(28.5, 23, 1.5, INK)}${l('M20.500 29q3.500 2.500 7 0', INK, 1.5)}${extra === 'bun' ? '' : extras[extra] ?? ''}</svg>`;
+}
+export const sellerFace = (who) => portrait(SELLERS[who].look);
+export const DOT = ['#7a4a2f', '#f0c4a2', '#d9577e', 'hat'];
+
+const flake = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${many(3, (i) => `<path d="M0-6V6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" transform="rotate(${i * 60})"/>`)}</g>`;
+export { flake };

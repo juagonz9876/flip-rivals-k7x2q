@@ -1,8 +1,10 @@
 import { CONFIG } from '../config.js';
 import { money, profitAt, recommended } from '../state.js';
+import { BUYERS } from '../data/characters.js';
 import { demand, fairRange } from '../systems/offers.js';
 
-const FACES = { lowballer: 'Bargain hunter', fair: 'Local buyer', keen: 'Keen buyer', fan: 'Big fan' };
+import { portrait } from './art.js';
+import { esc } from './dom.js';
 
 export function priceRange(item) {
   const rec = recommended(item);
@@ -53,8 +55,8 @@ function offers(item) {
     <ul class="offers">${sale.slots.map((o, i) => {
       if (!o) return '<li class="waiting">Waiting for a buyer</li>';
       const { profit } = profitAt(item, o.amount);
-      return `<li class="bid"><div><b class="price">${money(o.amount)}</b><span>${FACES[o.type]}, leaves in <i data-bid="${i}">${offerTime(item, o)}</i></span>
-        <span class="${profit < 0 ? 'minus' : 'plus'}">${signed(profit)} after the fee</span></div>
+      return `<li class="bid">${portrait(BUYERS[o.who].look)}<div><b class="price">${money(o.amount)}</b><span>${esc(BUYERS[o.who].name)}, leaves in <i data-bid="${i}">${offerTime(item, o)}</i></span>
+        <span class="${profit < 0 ? 'minus' : 'plus'}">${signed(profit)} after the fee</span></div><q>${esc(BUYERS[o.who].line)}</q>
         <button class="main" data-act="sell" data-id="${o.n}" aria-label="Accept ${money(o.amount)}">Accept</button>
         <button data-act="refuse" data-id="${o.n}" aria-label="Decline ${money(o.amount)}">Decline</button></li>`;
     }).join('')}</ul>

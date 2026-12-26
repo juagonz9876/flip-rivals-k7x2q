@@ -1,18 +1,51 @@
+/* Design tokens: every colour, space, corner, shadow and speed in the game. */
+@font-face { font-family: Fredoka; src: url("../fonts/fredoka.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: Figtree; src: url("../fonts/figtree.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
+
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#ffffff, #17151b);
-  --panel: light-dark(#f3f1f6, #242129);
-  --line: light-dark(#dedae5, #3a3641);
-  --ink: light-dark(#1d1b22, #f4f1f8);
-  --soft: light-dark(#615c6b, #b3adbe);
-  --hot: #d92f2a;
-  --on-hot: #ffffff;
-  --good: light-dark(#0b7a5c, #5fd6ae);
-  --bad: light-dark(#b8221e, #ff9a8f);
-  --cards: light-dark(#ffd23f, #e0b11f);
-  --electronics: light-dark(#8fd0ff, #5fa9de);
-  --parts: light-dark(#ffa48f, #e07f69);
-  --font: ui-rounded, "SF Pro Rounded", "Segoe UI Variable Display", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --display: Fredoka, ui-rounded, "Segoe UI", sans-serif;
+  --text: Figtree, "Segoe UI", Roboto, sans-serif;
+
+  /* ice, cream, rose, gold */
+  --bg: light-dark(#dfedf6, #17233a);
+  --bar: light-dark(#fffaf0, #1e2d49);
+  --card: light-dark(#fffaf0, #263756);
+  --sunk: light-dark(#edf4f8, #1c2a45);
+  --line: light-dark(#c3d8e6, #3d5278);
+  --ink: light-dark(#22304a, #fbf3e4);
+  --soft: light-dark(#536480, #b4c4dc);
+  --rose: #c43d66;
+  --rose-deep: #97284c;
+  --on-rose: #fff9f2;
+  --rose-ink: light-dark(#b02f57, #ff9db8);
+  --gold: light-dark(#e2a62c, #f0bb4e);
+  --gold-soft: light-dark(#fdeec6, #4a4130);
+  --good: light-dark(#1b7355, #7fdcb6);
+  --bad: light-dark(#b3263b, #ff9ea3);
+
+  /* photo grounds */
+  --ground-ice: light-dark(#c4dff0, #3d5f8a);
+  --ground-rose: light-dark(#f7d3dc, #6e4562);
+  --ground-gold: light-dark(#f9e3b4, #6c5c3c);
+  --ground-mint: light-dark(#cce7dc, #3b6467);
+  --ground-lilac: light-dark(#dcd5f0, #54508a);
+
+  /* tiers */
+  --common: light-dark(#70798a, #b3bccb);
+  --uncommon: light-dark(#26895a, #6fd39b);
+  --rare: light-dark(#2873c4, #7ab8ff);
+  --epic: light-dark(#8447c9, #c79bff);
+  --legendary: light-dark(#b0760a, #ffcb57);
+  --mythic: light-dark(#cc342b, #ff8a7a);
+  --special: light-dark(#d64b8a, #ffb3d6);
+
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 36px;
+  --r1: 10px; --r2: 16px; --r3: 24px; --pill: 99px;
+  --low: 0 2px 0 light-dark(#bcd2e1, #101a2d);
+  --high: 0 14px 34px light-dark(#22304a33, #00000088);
+  --press: 0 4px 0 var(--rose-deep);
+  --quick: 120ms; --slow: 260ms;
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
