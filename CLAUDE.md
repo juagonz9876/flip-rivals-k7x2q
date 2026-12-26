@@ -150,6 +150,23 @@ From milestone 3, trade levels improve DIY odds and make shop repair cheaper.
 - An item is discovered when you buy it, not when you look at it.
 - Filters for category and tier, with completion bars per category and overall. Special items are counted apart, so the book can be finished without them.
 
+## 1.7a Julz, the guide
+
+- **Julz** is the friendly shop guide: dark plum hair in a high ponytail, a teal coat and her signature gold scarf with cream stripes. She is an invented character, drawn in code (`julzFace` and `julzFigure` in `js/ui/art.js`). The name is only a code name: never add real names, photos or likenesses.
+- She welcomes the player on the title screen, teaches the first flip, offers the free item when the player is broke, and gives short tips.
+- **Tips** show once each, the first time they fit, never during a deal or the tutorial. After one is read, the next waits for another purchase or sale. The player's save remembers which were read.
+- **To change her words:** edit `js/data/julz.js` only. Lines stay under 130 characters so they fit a phone.
+- Dot still runs the snack bar, as a background detail.
+
+| Tip | When (numbers in `config.js`) |
+|---|---|
+| loss | first sale at a loss |
+| tableFull, double | table is full, two copies of one item |
+| bigFind | an Epic or better item on the table |
+| flipsFew, flipsSome, flipsMany | 5, 15 and 40 flips |
+| cashSome, cashMany | $1,500 and $10,000 in cash |
+| dexSome, dexMany, dexCategory | 10 items, half the Flipdex, one full category |
+
 ## 1.7b Ranks and shop growth (proposed, next milestone)
 
 XP is already counted and saved. The proposal is that ranks become the growth of the shop:
@@ -353,15 +370,16 @@ flip-rivals/
     app.css             layout and components
     effects.css         all movement, and the reduced-motion rules
   js/
-    main.js             screens, buttons, autosave, settings, tutorial bubble
+    main.js             screens, buttons, autosave, settings, bubble for Julz
     config.js           ALL balance numbers
     rng.js              seeded random numbers
     state.js            game state and the only functions that change it
     save.js             save format, migrations, checks, backup
     data/               words and items only, no logic
       items.js  stories.js  makers.js  traits.js  characters.js  text.js
+      julz.js           everything the guide says, the one file to edit
     systems/            pure logic, no page access, testable in Node
-      listings.js  damage.js  haggle.js  repair.js  offers.js  dex.js  tutorial.js
+      listings.js  damage.js  haggle.js  repair.js  offers.js  dex.js  tutorial.js  tips.js
     ui/
       art.js  sound.js  fx.js  dom.js                       shared drawing, sound, motion
       feed.js  meet.js  garage.js  workbench.js  selling.js  receipt.js  flipdex.js  menu.js
@@ -370,15 +388,15 @@ flip-rivals/
 
 Planned later: `systems/ranks.js`, `jobs.js`, `business.js`, `events.js`, `rotation.js`, `contest.js`, and `net/backend.js` with `firestore.rules`.
 
-Rules for the code: `systems/` never touches the page. `ui/` never does maths. Item art is original inline SVG. Everything from a save is checked on load and escaped when shown. `lesson` ids match the texts in `LESSONS`.
+Rules for the code: `systems/` never touches the page. `ui/` never does maths. Item art is original inline SVG. Everything from a save is checked on load and escaped when shown. Every word the guide says is in `js/data/julz.js`, and a test checks that no line is missing or unused.
 
 ## Saves
 
-- `fliprivals.save` holds `{ app, version, savedAt, state }`. The version is now **2**.
+- `fliprivals.save` holds `{ app, version, savedAt, state }`. The version is now **3**.
 - Saved after every action that changes the game, every 10 seconds of play, and when the page is hidden or closed. Mute and appearance are kept apart in `fliprivals.settings`.
 - On each good load, the save is copied to `fliprivals.save.backup`. If the main save is damaged, that backup loads and the title screen says so. The damaged text is kept in `fliprivals.save.broken`.
 - `decode()` checks every field, so a damaged or edited save is refused instead of breaking the game.
-- **To change the format:** raise `SAVE_VERSION`, add one step to `MIGRATIONS`, never edit an old step, and add a test. Step 1 to 2 pays back items from the old theme and keeps cash, profit, XP and flips.
+- **To change the format:** raise `SAVE_VERSION`, add one step to `MIGRATIONS`, never edit an old step, and add a test. Step 1 to 2 pays back items from the old theme and keeps cash, profit, XP and flips. Step 2 to 3 adds the list of tips already read.
 - **Export and import** in the menu: a file or text. Import shows both games side by side first, and keeps the current one as the backup.
 - If a second tab starts playing, the first one stops saving and says so.
 - Later: time away counts only forwards. If the device clock moves back, no income is given.
@@ -487,6 +505,8 @@ The owner approved all three defaults on 2026-12-26.
 - 2026-12-26: Pushed to GitHub and live on GitHub Pages. **Next: M2, when the owner says go.**
 
 - 2026-12-26: **Theme changed to figure skating and M2 built**, not pushed. Choices made: a listing's tier is hidden until you meet the seller; buying discovers an item; Special items cannot be sold; the shelf has 24 spaces; the cash boost for listings is 2.2, because 4 made Rare more common than Uncommon for a player with $5,000; items from the old theme are paid back. The pricing tests now use the new condition names and values. **Next: the owner tries it and approves the push, then M3 is agreed.**
+
+- 2026-12-26: **Julz replaced Dot as the guide**, not pushed. Title screen welcome, tutorial and 12 milestone tips, all in `js/data/julz.js`. Dot keeps the snack bar, now drawn beside the rink. Saves are version 3. The title screen also got layouts for small and sideways phones.
 
 ## How to deploy
 

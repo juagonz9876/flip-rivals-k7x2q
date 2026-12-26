@@ -1,6 +1,6 @@
 # Flip Rivals
 
-A cozy browser game about running a figure skating pro-shop from a folding table. Buy boots, blades, costumes and collectibles from the characters at the rink, check them for damage, haggle, fix them and sell them on. Fill your Flipdex along the way.
+A cozy browser game about running a figure skating pro-shop from a folding table. Buy boots, blades, costumes and collectibles from the characters at the rink, check them for damage, haggle, fix them and sell them on. Fill your Flipdex along the way. Julz, the shop guide, shows you how.
 
 Free, no purchases, no tracking.
 
