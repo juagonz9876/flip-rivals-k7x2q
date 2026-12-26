@@ -5,6 +5,8 @@ import { SPOTS } from '../data/text.js';
 import { itemById } from '../data/items.js';
 import { makeRng } from '../rng.js';
 import { foundFaults, garageFull, knowsTell, money, projectedProfit } from '../state.js';
+import { bonuses } from '../systems/growth.js';
+import { shopCost } from '../systems/repair.js';
 import { itemArt, sellerFace } from './art.js';
 import { BACK, badge, esc, plural, says, tierBadge, traits } from './dom.js';
 
@@ -19,10 +21,11 @@ function julzTip(l) {
 
 function inspection(l, state) {
   const { meet } = l;
+  const bonus = bonuses(state);
   const rows = itemById(l.itemId).spots.map(([spot], i) => {
     const st = spotState(l, spot);
     const fault = l.faults.find((f) => f.spot === spot);
-    const text = st === 'bad' ? `${esc(fault.name)}<small>Repair about ${money(fault.quote)}</small>`
+    const text = st === 'bad' ? `${esc(fault.name)}<small>Repair about ${money(shopCost(fault, bonus))}</small>`
       : st === 'ok' ? 'Nothing found' : meet.checksLeft ? 'Tap to check' : 'Not checked';
     return `<li><button class="spot ${st}" data-act="check" data-id="${spot}" ${st === 'new' && meet.checksLeft ? '' : 'disabled'}>
       <i>${i + 1}</i><b>${SPOTS[spot].label}</b><span>${text}</span></button></li>`;
@@ -38,8 +41,8 @@ function photo(l, view) {
   return `<div class="stage ${l.cat}${view.reveal ? ` lit ${l.tier}` : ''}"><div class="frame">${itemArt(l.itemId, l.tag)}${pins}</div></div>`;
 }
 
-function sums(l, price) {
-  const s = projectedProfit(l, price);
+function sums(l, price, state) {
+  const s = projectedProfit(l, price, bonuses(state));
   return `<dl class="sums"><div><dt>Est. value</dt><dd>${money(l.estimate)}</dd></div>
     <div><dt>5% selling fee</dt><dd>-${money(s.fee)}</dd></div>
     <div><dt>Known repairs</dt><dd>${s.repairs ? '-' : ''}${money(s.repairs)}</dd></div>
@@ -58,7 +61,7 @@ export function offerRange(l, state) {
 function deal(l, state, view) {
   const h = l.meet.haggle;
   const who = SELLERS[l.who];
-  const total = CONFIG.sellers[l.seller].patience;
+  const total = Math.max(h.patience, CONFIG.sellers[l.seller].patience + bonuses(state).patience);
   const log = l.meet.log.map((m) => `<li class="${m.who}">${esc(m.text)}</li>`).join('');
   const tell = knowsTell(state, l.who)
     ? `<p class="tellnote"><b>You know this tell.</b> ${esc(who.tell.room)} That means there is room. ${esc(who.tell.firm)} That means the price is firm.</p>`
@@ -71,13 +74,13 @@ function deal(l, state, view) {
   }
   const full = garageFull(state);
   if (h.status === 'agreed') {
-    return `${head}<section class="act">${sums(l, h.price)}<p class="verdict">Agreed at ${money(h.price)}</p>
+    return `${head}<section class="act">${sums(l, h.price, state)}<p class="verdict">Agreed at ${money(h.price)}</p>
       ${full ? '<p class="note">Your table is full, so you cannot take this home yet. The deal stays open while you make space.</p>' : ''}
       <button class="main" data-act="buy" ${full || h.price > state.cash ? 'disabled' : ''}>Pay ${money(h.price)} and take it</button></section>`;
   }
   const broke = h.ask > state.cash;
   if (h.status === 'final') {
-    return `${head}<section class="act">${sums(l, h.ask)}
+    return `${head}<section class="act">${sums(l, h.ask, state)}
       <button class="main" data-act="accept" ${broke ? 'disabled' : ''}>${broke ? `${money(h.ask)} is more than your cash` : `Take the final price, ${money(h.ask)}`}</button>
       <button data-act="decline">Leave it</button></section>`;
   }
@@ -90,7 +93,7 @@ function deal(l, state, view) {
       <label for="offer">Your offer<output id="offer-out">${money(offer)}</output></label>
       <button data-act="more" aria-label="Offer ${money(step)} more">+</button></div>
     <input type="range" id="offer" min="${min}" max="${max}" step="1" value="${offer}">
-    ${sums(l, offer)}
+    ${sums(l, offer, state)}
     <button class="main" data-act="offer">Offer <span id="offer-btn">${money(offer)}</span></button>
     <button data-act="accept" ${broke ? 'disabled' : ''}>${broke ? `Asking ${money(h.ask)}, more than your cash` : `Pay the asking price, ${money(h.ask)}`}</button>
     <div class="tactics" role="group" aria-label="Tactics, one use each">

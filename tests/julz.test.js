@@ -15,7 +15,7 @@ const played = () => Object.assign(S.newGame('julz'), { tutorial: 'done' });
 const { reveals, milestones, appraisal } = JULZ;
 // The moments that need variations, by name.
 const moments = {
-  title: JULZ.title, welcomeBack: JULZ.welcomeBack, firstFlip: JULZ.firstFlip, goodHaggle: JULZ.goodHaggle, badDeal: JULZ.badDeal, rankUp: JULZ.rankUp,
+  title: JULZ.title, welcomeBack: JULZ.welcomeBack, firstFlip: JULZ.firstFlip, goodHaggle: JULZ.goodHaggle, badDeal: JULZ.badDeal, rankUp: JULZ.rankUp, newDay: JULZ.newDay, missedYou: JULZ.missedYou,
   ...reveals, ...Object.fromEntries(Object.entries(milestones).map(([id, list]) => [`milestone ${id}`, list])),
 };
 const lines = [...Object.values(moments).flat(), ...Object.values(JULZ.lessons), ...Object.values(appraisal).flat(), ...JULZ.aurelia, JULZ.broke, JULZ.dedication];
@@ -99,6 +99,7 @@ test('each milestone brings its own tip', () => {
     dexMany: (g) => { g.dex = found(LISTABLE.filter((i, n) => n % 2 === 0)); },
     dexSome: (g) => { g.dex = found(LISTABLE.filter((i, n) => n % 9 === 0).slice(0, T.dexSome)); },
     flipsMany: (g) => { g.flips = T.flipsMany; }, flipsSome: (g) => { g.flips = T.flipsSome; }, flipsFew: (g) => { g.flips = T.flipsFew; },
+    canUpgrade: (g) => { g.flips = 1; g.cash = T.cashUpgrade; },
     cashMany: (g) => { g.cash = T.cashMany; }, cashSome: (g) => { g.cash = T.cashSome; },
   };
   assert.deepEqual(Object.keys(cases).sort(), Object.keys(MILESTONES).sort());
@@ -109,7 +110,7 @@ test('a tip that was read stays read after saving, and older saves do not get a 
   const g = played(); g.flips = CONFIG.tips.flipsFew; readTip(g, 'flipsFew');
   const again = decode(encode(g)).state; assert.deepEqual(again.tips, ['flipsFew']); assert.equal(dueTip(again), null);
   const old = JSON.parse(encode(played())); old.version = 2; delete old.state.tips; old.state.flips = 20; old.state.cash = 2000;
-  const { state } = decode(JSON.stringify(old)); assert.deepEqual([...state.tips].sort(), ['cashSome', 'flipsFew', 'flipsSome']); assert.equal(dueTip(state), null);
+  const { state } = decode(JSON.stringify(old)); assert.deepEqual([...state.tips].sort(), ['cashSome', 'flipsFew', 'flipsSome']); assert.equal(dueTip(state), 'canUpgrade', 'only the tip that is new');
   const odd = JSON.parse(encode(g)); odd.state.tips = ['flipsFew', '<b>', 'flipsFew', 'constructor'];
   assert.deepEqual(decode(JSON.stringify(odd)).state.tips, ['flipsFew']);
 });

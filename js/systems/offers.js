@@ -2,6 +2,7 @@ import { CONFIG } from '../config.js';
 import { makeRng } from '../rng.js';
 import { BUYERS } from '../data/characters.js';
 import { currentValue } from './damage.js';
+import { NO_BONUS } from './growth.js';
 
 const O = CONFIG.offers;
 
@@ -35,7 +36,7 @@ export function makeBuyerOffer(item, price, rec, n) {
 
 // Moves a sale forward by one second of play. Returns true when an offer came or went.
 // Offers keep their slot until they leave, so buttons never move under a finger.
-export function tickSale(item) {
+export function tickSale(item, bonus = NO_BONUS) {
   const { sale } = item;
   sale.clock += 1;
   let changed = false;
@@ -43,12 +44,12 @@ export function tickSale(item) {
     if (o && sale.clock >= o.until) { sale.slots[i] = null; changed = true; }
   });
   const rec = recommended(item);
-  const chance = (O.perMinute * demand(sale.price, rec)) / 60;
+  const chance = (O.perMinute * (1 + bonus.buyers) * demand(sale.price, rec)) / 60;
   const arrives = makeRng(`${item.seed}/arrive/${item.salesStarted}/${sale.clock}`).next() < chance;
   const free = sale.slots.indexOf(null);
   if (arrives && free >= 0) {
     const offer = makeBuyerOffer(item, sale.price, rec, `${item.salesStarted}-${sale.made++}`);
-    sale.slots[free] = { ...offer, until: sale.clock + O.lastSeconds };
+    sale.slots[free] = { ...offer, until: sale.clock + O.lastSeconds + bonus.stay };
     changed = true;
   }
   return changed;
@@ -56,13 +57,13 @@ export function tickSale(item) {
 
 export const saleFee = (price, buyer = 'localBuyer') => Math.round(price * CONFIG.fees[buyer]);
 
-export function flipXp(profit) {
+export function flipXp(profit, bonus = 0) {
   const x = CONFIG.xp;
-  return profit > 0 ? Math.round(x.base + x.perRootDollar * Math.sqrt(profit)) : x.loss;
+  return Math.round((profit > 0 ? x.base + x.perRootDollar * Math.sqrt(profit) : x.loss) * (1 + bonus));
 }
 
-export function makeReceipt({ paid, repairs = 0, price, buyer = 'localBuyer' }) {
+export function makeReceipt({ paid, repairs = 0, price, buyer = 'localBuyer', xpBonus = 0 }) {
   const fee = saleFee(price, buyer);
   const profit = price - fee - paid - repairs;
-  return { paid, repairs, price, fee, profit, xp: flipXp(profit) };
+  return { paid, repairs, price, fee, profit, xp: flipXp(profit, xpBonus) };
 }

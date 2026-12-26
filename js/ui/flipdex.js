@@ -16,7 +16,7 @@ export function dexView(state, view) {
   return `<h1>Flipdex</h1>
     <div class="overall knit"><p><b>${p.overall.found}</b> of ${p.overall.total} items found${p.special.found ? `, plus ${p.special.found} Special` : ''}</p>${bar(p.overall)}</div>
     <div class="cats" role="group" aria-label="Category">${[['all', 'Everything', p.overall], ...Object.entries(CATEGORIES).map(([id, label]) => [id, label, p.byCategory[id]])].map(([id, label, c]) =>
-      `<button data-act="dex-cat" data-id="${id}" aria-pressed="${view.dexCat === id}"><span>${label}</span><small>${c.found}/${c.total}</small>${bar(c)}</button>`).join('')}</div>
+      `<button ${id === 'all' ? 'class="all" ' : ''}data-act="dex-cat" data-id="${id}" aria-pressed="${view.dexCat === id}"><span>${label}</span><small>${c.found}/${c.total}</small>${bar(c)}</button>`).join('')}</div>
     <div class="chips" role="group" aria-label="Tier"><button data-act="dex-tier" data-id="all" aria-pressed="${view.dexTier === 'all'}">All tiers</button>${Object.entries(CONFIG.tiers).map(([id, t]) =>
       `<button data-act="dex-tier" data-id="${id}" aria-pressed="${view.dexTier === id}">${tierIcon(id)}${t.label}</button>`).join('')}</div>
     ${items.length ? `<ul class="dex">${items.map((i) => {

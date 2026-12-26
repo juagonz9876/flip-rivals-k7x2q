@@ -1,5 +1,6 @@
 import { CONFIG } from './config.js';
 import { JULZ } from './data/julz.js';
+import { UPGRADES } from './data/upgrades.js';
 import { SPECIAL_ITEMS, LISTABLE, itemById } from './data/items.js';
 import { randomSeed } from './rng.js';
 import { SaveError, decode, encode, keepBackup, loadGame, saveGame, KEYS } from './save.js';
@@ -15,6 +16,8 @@ import { countTo, isBig, sparkles, spotlight, spotlightOpen } from './ui/fx.js';
 import { garageView, shelfView } from './ui/garage.js';
 import { meetView, offerRange } from './ui/meet.js';
 import * as menu from './ui/menu.js';
+import { newDayView, profileView, rankUpView, shopView } from './ui/shop.js';
+import { bonuses } from './systems/growth.js';
 import { receiptView } from './ui/receipt.js';
 import { interest, offerTime, priceRange } from './ui/selling.js';
 import { isMuted, play, setMuted } from './ui/sound.js';
@@ -91,7 +94,7 @@ function render({ top = false } = {}) {
   $('#garage-count').textContent = `${state.garage.length}/${state.slots}`;
   const screen = $('#screen');
   screen.innerHTML = { meet: () => meetView(listing, state, view), item: () => workbenchView(item, state, view), garage: () => garageView(state),
-    shelf: () => shelfView(state), dex: () => dexView(state, view), market: () => feedView(state, view) }[view.screen]();
+    shelf: () => shelfView(state), dex: () => dexView(state, view), shop: () => shopView(state), market: () => feedView(state, view) }[view.screen]();
   showOfferCount();
   document.querySelectorAll('nav [data-act]').forEach((b) => {
     if (b.dataset.id === (view.screen === 'shelf' ? 'garage' : view.screen)) b.setAttribute('aria-current', 'page');
@@ -118,9 +121,9 @@ const deals = () => state.purchases + state.flips;
 const lastLine = {};
 function remark(moment, lines = JULZ[moment]) {
   const fresh = lines.filter((x) => x !== lastLine[moment]);
-  const text = fresh[Math.floor(Math.random() * fresh.length)];
-  lastLine[moment] = text;
-  return { text, mood: JULZ.moods[moment] };
+  const line = fresh[Math.floor(Math.random() * fresh.length)];
+  lastLine[moment] = line;
+  return { text: line.replace('{name}', () => state.profile.player), mood: JULZ.moods[moment] };
 }
 const aboutTier = (tier) => (JULZ.reveals[tier] ? remark(tier, JULZ.reveals[tier]) : null);
 
@@ -140,6 +143,33 @@ function giveAwards(next) {
   if (!id || !S.awardSpecial(state, id, 'milestone', today())) { next(); return; }
   persist();
   spotlight(id, () => giveAwards(next), aboutTier('special'));
+}
+
+// What happens once when the player is free: Specials, then a new day, then new ranks. next() runs at the end.
+function catchUp(next = () => {}) {
+  giveAwards(() => greetDay(() => cheerRank(next)));
+}
+
+function greetDay(next) {
+  if (view.screen === 'meet' || view.screen === 'item') { next(); return; }   // never in the middle of something
+  const before = state.daily.day;
+  const news = S.startDay(state, today());
+  if (state.daily.day === before) { next(); return; }
+  persist();
+  render();
+  if (!news || news.first) { next(); return; }
+  play('sale');
+  openSheet(newDayView(news, remark(news.gap > CONFIG.daily.graceDays + 1 ? 'missedYou' : 'newDay')), next);
+}
+
+function cheerRank(next) {
+  const news = S.claimRanks(state);
+  if (!news) { next(); return; }
+  persist();
+  render();
+  play('legendary');
+  openSheet(rankUpView(news, remark('rankUp')), next);
+  sparkles(sheet.clientWidth / 2 + sheet.getBoundingClientRect().left, sheet.getBoundingClientRect().top + 60, 18, sheet);
 }
 
 function coach(listing, item) {
@@ -176,7 +206,10 @@ function toast(text) {
   $('#toast').textContent = text;
   toastTimer = setTimeout(() => { $('#toast').textContent = ''; }, 5500);
 }
-function openSheet(html) {
+// then runs once when the dialog is closed.
+let afterSheet = null;
+function openSheet(html, then = null) {
+  afterSheet = then;
   sheet.innerHTML = html;
   sheet.scrollTop = 0;
   if (!sheet.open) sheet.showModal();
@@ -237,7 +270,7 @@ function showOffer() {
   $('#offer').value = view.offer;
   $('#offer-out').textContent = $('#offer-btn').textContent = S.money(view.offer);
   $('#sum-price').textContent = `-${S.money(view.offer)}`;
-  showTotal($('#sum-profit'), S.projectedProfit(current(), view.offer).profit);
+  showTotal($('#sum-profit'), S.projectedProfit(current(), view.offer, bonuses(state)).profit);
 }
 
 const MOVE_SOUNDS = { accepted: 'agree', left: 'left', letGo: 'left', callback: 'agree', pointOut: 'agree', pointOutAware: 'agree' };
@@ -336,7 +369,7 @@ const actions = {
     if (!r) return;
     view.screen = 'garage';
     render({ top: true });
-    openSheet(receiptView(r, state.cash, r.taught ? remark('firstFlip') : r.profit < 0 ? remark('badDeal') : null));
+    openSheet(receiptView(r, state, r.taught ? remark('firstFlip') : r.profit < 0 ? remark('badDeal') : null), () => catchUp());
     countTo($('#won'), r.profit, (v) => (v > 0 ? '+' : '') + S.money(v), 0);
     play(r.profit > 0 ? 'sale' : 'loss');
     if (r.profit > 0) { const at = $('#won').getBoundingClientRect(); sparkles(at.left + at.width / 2, at.top, 18, sheet); }
@@ -352,6 +385,13 @@ const actions = {
     const at = $('#secret').getBoundingClientRect();
     sparkles(at.left + at.width / 2, at.top, 16, sheet);
   },
+  upgrade: (id) => {
+    if (!S.buyUpgrade(state, id)) return;
+    play('fixed');
+    render();
+    announce(`${UPGRADES[id].name} is now level ${state.upgrades[id]}`);
+  },
+  'edit-profile': () => { play('tap'); openSheet(profileView(state)); },
   hush: () => { saying = null; play('tap'); render(); },
   tiers: () => { play('tap'); openSheet(menu.tiersView()); },
   preview: (tier) => { sheet.close(); spotlight(example(tier), () => openSheet(menu.tiersView()), aboutTier(tier)); },
@@ -389,7 +429,7 @@ function keepChipVisible() {
 }
 
 // Actions that only look around. Everything else is saved straight away.
-const LOOKING = new Set(['title', 'menu', 'mute', 'filter', 'less', 'more', 'ask-less', 'ask-more', 'dex-cat', 'dex-tier', 'dex-open', 'tiers', 'preview', 'theme', 'credits', 'export', 'download', 'copy', 'import', 'check-import', 'ask-new', 'back', 'look', 'look-inside', 'hush', 'to-garage', 'nav']);
+const LOOKING = new Set(['title', 'menu', 'mute', 'filter', 'less', 'more', 'ask-less', 'ask-more', 'dex-cat', 'dex-tier', 'dex-open', 'edit-profile', 'tiers', 'preview', 'theme', 'credits', 'export', 'download', 'copy', 'import', 'check-import', 'ask-new', 'back', 'look', 'look-inside', 'hush', 'to-garage', 'nav']);
 
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-act]');
@@ -408,10 +448,11 @@ setInterval(() => {
   const before = state.garage.reduce((sum, i) => sum + (i.sale?.made ?? 0), 0);
   const changed = S.tick(state, 1);
   if (state.garage.reduce((sum, i) => sum + (i.sale?.made ?? 0), 0) > before) play('knock');
+  if (state.daily.day !== today() && !sheet.open && !spotlightOpen()) catchUp();
   sinceSave += 1;
   if (changed || sinceSave >= 10) { sinceSave = 0; persist(); }
   showOfferCount();
-  if (view.screen === 'meet' || view.screen === 'dex' || view.screen === 'shelf') return;
+  if (view.screen === 'meet' || view.screen === 'dex' || view.screen === 'shelf' || view.screen === 'shop') return;
   const item = view.screen === 'item' ? ownedItem() : null;
   if (item && !item.sale) return;      // do not disturb the price slider
   if (changed) { render(); return; }
@@ -431,7 +472,20 @@ addEventListener('storage', (e) => {
   $('#take-over').onclick = () => location.reload();
 });
 sheet.addEventListener('cancel', (e) => { if (elsewhere) e.preventDefault(); });
-sheet.addEventListener('close', () => { if (elsewhere) sheet.showModal(); });   // some browsers let a second Escape through
+sheet.addEventListener('close', () => {
+  if (elsewhere) { sheet.showModal(); return; }
+  if (sheet.open) return;              // already showing the next one
+  const next = afterSheet;
+  afterSheet = null;
+  next?.();
+});
+sheet.addEventListener('submit', (e) => {
+  if (e.target.id !== 'profile-form' || e.submitter?.value !== 'save') return;
+  S.setProfile(state, { player: $('#p-player').value, shop: $('#p-shop').value, title: $('#p-title').value, ribbon: e.target.elements.ribbon.value });
+  play('agree');
+  persist();
+  render();
+});   // some browsers let a second Escape through
 
 // ---- Title screen ----
 let started = Boolean(loaded.state);
@@ -457,7 +511,7 @@ $('#play').addEventListener('click', () => {
   $('#title-note').textContent = '';
   render({ top: true });
   persist();
-  giveAwards(() => render());
+  catchUp(() => render());
 });
 $('#title-sound').addEventListener('click', () => { settings.muted = !settings.muted; keepSettings(); play('knock'); });
 $('#title-credits').addEventListener('click', () => openSheet(menu.creditsView()));

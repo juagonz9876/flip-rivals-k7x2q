@@ -4,10 +4,13 @@ import { BUYERS, SELLERS } from './data/characters.js';
 import { itemById } from './data/items.js';
 import { SPOTS } from './data/text.js';
 import { ERAS, quirksFor } from './data/traits.js';
-import { newGame } from './state.js';
+import { UPGRADES } from './data/upgrades.js';
+import { fitSpaces, newGame } from './state.js';
+import { rankOf } from './systems/growth.js';
+import { makeProfile } from './systems/profile.js';
 import { MILESTONES } from './systems/tips.js';
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 export const KEYS = { main: 'fliprivals.save', backup: 'fliprivals.save.backup', broken: 'fliprivals.save.broken' };
 const APP = 'flip-rivals';
 
@@ -26,6 +29,12 @@ export const MIGRATIONS = {
   },
   // 2: before Julz gave tips. Milestones that were already passed count as read, so they do not all pop up at once.
   2: (old) => ({ ...old, tips: Object.keys(MILESTONES).filter((id) => MILESTONES[id](old)) }),
+  // 3: before ranks, upgrades, days and the shop card. XP was already counted, so the ranks it is worth arrive
+  // together on the next visit, with their gifts. The upgrade tip is new, so everybody still gets it.
+  3: (old) => ({
+    ...old, upgrades: {}, rankSeen: 1, daily: { day: '', streak: 0, best: 0 }, profile: {},
+    tips: old.tips.filter((id) => id !== 'canUpgrade'),
+  }),
 };
 
 export class SaveError extends Error {}
@@ -101,13 +110,18 @@ function checkListing(raw, where) {
   need(has(SELLERS, raw.who) && SELLERS[raw.who].type === raw.seller && isObject(raw.meet), `${where} seller`);
   const m = raw.meet;
   return {
-    ...base, seller: raw.seller, who: raw.who, floor: int(raw.floor, `${where} price`, 1), clues: [],
+    ...base, ...(raw.daily === true ? { daily: true } : {}), seller: raw.seller, who: raw.who, floor: int(raw.floor, `${where} price`, 1), clues: [],
     hello: text(raw.hello, `${where} text`), description: text(raw.description, `${where} text`, 2000),
     meet: {
       checksLeft: int(m.checksLeft, `${where} checks`), checked: known(m.checked), found: known(m.found), haggle: checkHaggle(m.haggle), revealed: Boolean(m.revealed),
       log: list(m.log, `${where} chat`, 200).map((x) => { need(isObject(x) && ['you', 'seller', 'tell'].includes(x.who), `${where} chat`); return { who: x.who, text: text(x.text, `${where} chat`) }; }),
     },
   };
+}
+
+function checkDaily(raw) {
+  need(isObject(raw) && typeof raw.day === 'string' && /^(\d{4}-\d\d-\d\d)?$/.test(raw.day), 'the day');
+  return { day: raw.day, streak: int(raw.streak, 'the day'), best: int(raw.best, 'the day') };
 }
 
 // Rebuilds the state from known fields only. Throws SaveError when something is wrong.
@@ -120,13 +134,18 @@ export function checkState(raw) {
       need(isObject(s), 'listings');
       return { listing: s.listing === null ? null : checkListing(s.listing, `listing ${i + 1}`), refillAt: num(s.refillAt, 'listings') };
     }),
-    garage: list(raw.garage, 'table', 60).map((x, i) => checkOwned(x, `table item ${i + 1}`)),
+    garage: list(raw.garage, 'table', 500).map((x, i) => checkOwned(x, `table item ${i + 1}`)),
     shelf: list(raw.shelf, 'shelf', 500).map((x, i) => checkOwned(x, `shelf item ${i + 1}`)),
     xp: int(raw.xp, 'XP'), profit: int(raw.profit, 'profit', -Infinity), flips: int(raw.flips, 'flips'),
     curbFinds: int(raw.curbFinds, 'counter'), awards: int(raw.awards, 'counter'),
     dex: {}, met: {}, tutorial: raw.tutorial === 'on' ? 'on' : 'done',
+    upgrades: {}, rankSeen: int(raw.rankSeen, 'rank', 1), daily: checkDaily(raw.daily), profile: makeProfile(raw.profile, raw.xp),
     tips: [...new Set(list(raw.tips, 'tips', 200))].filter((id) => has(MILESTONES, id)),
   };
+  need(isObject(raw.upgrades) && isObject(raw.profile), 'the shop');
+  for (const [id, n] of Object.entries(raw.upgrades)) if (has(UPGRADES, id)) state.upgrades[id] = Math.min(UPGRADES[id].levels, int(n, 'upgrades'));
+  state.rankSeen = Math.min(state.rankSeen, rankOf(state.xp));
+  fitSpaces(state);
   need(state.feed.length === CONFIG.feed.size, 'listings');
   need(isObject(raw.dex) && isObject(raw.met), 'Flipdex');
   for (const [id, e] of Object.entries(raw.dex)) {

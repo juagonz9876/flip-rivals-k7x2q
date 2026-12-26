@@ -18,6 +18,7 @@ function row(listing, state) {
     <button class="open" data-act="open" data-id="${esc(listing.id)}">
       <span class="photo ${listing.cat}">${itemArt(listing.itemId, listing.tag)}${badge(listing.tag)}</span>
       <span class="info">
+        ${listing.daily ? '<span class="deal">Daily Deal</span>' : ''}
         <b class="price">${money(meet.haggle?.ask ?? listing.ask)}</b>
         <span class="name">${esc(listing.title)}</span>
         <span class="est">Est. value ${money(listing.estimate)}</span>

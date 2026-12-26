@@ -1,10 +1,11 @@
 import { CONFIG } from '../config.js';
 import { makeRng } from '../rng.js';
+import { closeGap } from './growth.js';
 
 // status: open, final (take it or leave it), agreed, gone
-export function startHaggle(listing) {
+export function startHaggle(listing, extraPatience = 0) {
   return {
-    status: 'open', ask: listing.ask, patience: CONFIG.sellers[listing.seller].patience,
+    status: 'open', ask: listing.ask, patience: CONFIG.sellers[listing.seller].patience + extraPatience,
     floor: listing.floor, turn: 0, cashNow: false, used: {}, price: null,
   };
 }
@@ -66,12 +67,12 @@ export function payAsk(h) {
   return { ...h, status: 'agreed', price: h.ask };
 }
 
-export function pointOut(listing, h, foundFaults) {
+export function pointOut(listing, h, foundFaults, bonus = 0) {
   if (h.status !== 'open' || h.used.pointOut || !foundFaults.length) return { haggle: h, reply: null };
   const aware = knowsDamage(listing);
   const rule = CONFIG.haggle.pointOut[aware ? 'aware' : 'unaware'];
   const leverage = leverageFrom(foundFaults);
-  const drop = Math.max(1, Math.round(Math.max(leverage * rule.share, h.ask * rule.min)));
+  const drop = Math.max(1, Math.round(Math.max(leverage * closeGap(rule.share, bonus), h.ask * rule.min)));
   const ask = Math.max(1, h.ask - drop);
   // The hidden price moves too, so it can never hold the asking price up.
   const floor = Math.min(ask, h.floor, hiddenFloor(listing, leverage));

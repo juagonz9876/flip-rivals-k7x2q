@@ -5,15 +5,19 @@ import { REPLIES } from './data/text.js';
 import { checkSpot, currentValue } from './systems/damage.js';
 import { SELLERS } from './data/characters.js';
 import { itemById } from './data/items.js';
+import { dailyDeals, daysBetween, nextStreak, streakGift } from './systems/daily.js';
 import { discover, recordSale } from './systems/dex.js';
+import { bonuses, nextCost, rankOf } from './systems/growth.js';
 import { generateAffordable, generateListing, generateTutorial } from './systems/listings.js';
 import * as haggling from './systems/haggle.js';
 import { makeReceipt, recommended, startSale, tickSale } from './systems/offers.js';
-import { diyCost, isOpen, tryRepair } from './systems/repair.js';
+import { makeProfile } from './systems/profile.js';
+import { diyCost, isOpen, shopCost, tryRepair } from './systems/repair.js';
+import { RANKS } from './data/ranks.js';
 
 export const money = (n) => (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-US');
 
-const freshMeet = () => ({ checksLeft: CONFIG.inspection.checks, checked: [], found: [], haggle: null, log: [], revealed: false });
+const freshMeet = (state) => ({ checksLeft: CONFIG.inspection.checks + bonuses(state).checks, checked: [], found: [], haggle: null, log: [], revealed: false });
 
 export function newGame(seed) {
   const state = {
@@ -23,10 +27,14 @@ export function newGame(seed) {
     dex: {},                 // item id -> { found, best, sold }
     met: {},                 // seller id -> finished meetings
     tutorial: 'on',
+    upgrades: {},            // track id -> level
+    rankSeen: 1,             // the last rank whose gift was handed over
+    daily: { day: '', streak: 0, best: 0 },
+    profile: makeProfile(null, 0),
     tips: [],                // the tips from Julz that were already read
   };
   for (let i = 0; i < CONFIG.feed.size; i++) state.feed.push({ listing: null, refillAt: 0 });
-  state.feed[0].listing = { ...generateTutorial(`${seed}-${state.made++}`), meet: freshMeet() };
+  state.feed[0].listing = { ...generateTutorial(`${seed}-${state.made++}`), meet: freshMeet(state) };
   state.feed.forEach((slot, i) => { if (!slot.listing) fillSlot(state, i); });
   return state;
 }
@@ -38,15 +46,16 @@ function fillSlot(state, i) {
   const emptyAfter = state.feed.filter((s) => !s.listing).length - 1;
   const mustFit = affordable + emptyAfter < CONFIG.feed.minAffordable;
   const listing = mustFit ? generateAffordable(seed, ctx, state.cash) : generateListing(seed, ctx);
-  listing.meet = freshMeet();
+  listing.meet = freshMeet(state);
   state.feed[i] = { listing, refillAt: 0 };
 }
 
 // Adds whole seconds of play time. Returns true when a listing or an offer changed.
 export function tick(state, seconds) {
   let changed = false;
+  const bonus = bonuses(state);
   for (let n = 0; n < seconds; n++) {
-    for (const item of state.garage) if (item.sale && tickSale(item)) changed = true;
+    for (const item of state.garage) if (item.sale && tickSale(item, bonus)) changed = true;
   }
   state.playSeconds += seconds;
   state.feed.forEach((slot, i) => {
@@ -71,7 +80,7 @@ export function inspect(state, id, spot) {
   if (!meet || over || meet.checksLeft < 1 || meet.checked.includes(spot)) return null;
   meet.checksLeft -= 1;
   meet.checked.push(spot);
-  const fault = checkSpot(listing, spot);
+  const fault = checkSpot(listing, spot, bonuses(state).find);
   if (fault) meet.found.push(spot);
   return { fault };
 }
@@ -98,7 +107,7 @@ function sellerSays(listing, reply) {
 export function openHaggle(state, id) {
   const listing = findListing(state, id);
   if (listing && !listing.meet.haggle) {
-    listing.meet.haggle = haggling.startHaggle(listing);
+    listing.meet.haggle = haggling.startHaggle(listing, bonuses(state).patience);
     say(listing, 'seller', `${listing.hello} I am asking ${money(listing.ask)}.`);
     say(listing, 'tell', SELLERS[listing.who].tell[haggling.tellOf(listing)]);
   }
@@ -120,7 +129,7 @@ export function haggleMove(state, id, move) {
     result = haggling.makeOffer(listing, meet.haggle, amount);
   } else if (move.type === 'pointOut') {
     mine = `I found something: ${found.map((f) => f.name.toLowerCase()).join(', ')}.`;
-    result = haggling.pointOut(listing, meet.haggle, found);
+    result = haggling.pointOut(listing, meet.haggle, found, bonuses(state).pointOut);
   } else if (move.type === 'cashNow') {
     mine = 'I have cash with me right now.';
     result = haggling.offerCashNow(meet.haggle);
@@ -166,8 +175,8 @@ export function buy(state, id, today = '') {
 }
 
 // What a clean sale at the estimate would leave, counting only the damage you know about.
-export function projectedProfit(listing, price) {
-  const repairs = foundFaults(listing).reduce((sum, f) => sum + f.quote, 0);
+export function projectedProfit(listing, price, bonus) {
+  const repairs = foundFaults(listing).reduce((sum, f) => sum + shopCost(f, bonus), 0);
   const fee = Math.round(listing.estimate * CONFIG.fees.localBuyer);
   return { repairs, fee, profit: listing.estimate - fee - repairs - price };
 }
@@ -189,8 +198,9 @@ export function repair(state, id, spot, how) {
   const item = findOwned(state, id);
   const fault = item?.faults.find((f) => f.spot === spot);
   if (!fault || !item.benched || item.sale || !isOpen(fault)) return null;
-  if ((how === 'diy' ? diyCost(fault) : fault.quote) > state.cash) return null;
-  const result = tryRepair(item, fault, how);
+  const bonus = bonuses(state);
+  if ((how === 'diy' ? diyCost(fault, bonus) : shopCost(fault, bonus)) > state.cash) return null;
+  const result = tryRepair(item, fault, how, bonus);
   if (!result) return null;
   state.cash -= result.cost;
   item.repairs += result.cost;
@@ -228,11 +238,12 @@ export function acceptOffer(state, id, n, today = '') {
   const item = findOwned(state, id);
   const i = slotOf(item, n);
   if (i < 0) return null;
-  const receipt = makeReceipt({ paid: item.paid, repairs: item.repairs, price: item.sale.slots[i].amount });
+  const receipt = makeReceipt({ paid: item.paid, repairs: item.repairs, price: item.sale.slots[i].amount, xpBonus: bonuses(state).xp });
   state.garage = state.garage.filter((x) => x !== item);
   state.cash += receipt.price - receipt.fee;
   state.profit += receipt.profit;
   state.xp += receipt.xp;
+  fitSpaces(state);
   state.flips += 1;
   recordSale(state.dex, item.itemId, receipt.profit, today);
   const taught = state.tutorial === 'on';
@@ -245,7 +256,8 @@ export function profitAt(item, price) {
 }
 
 // Shelf: storage for doubles and favourites. Items there cannot be repaired or sold.
-export const shelfFull = (state) => state.shelf.filter(canSell).length >= CONFIG.shelf.spaces;
+export const shelfSpaces = (state) => CONFIG.shelf.spaces + bonuses(state).shelf;
+export const shelfFull = (state) => state.shelf.filter(canSell).length >= shelfSpaces(state);
 export const canSell = (item) => item.tier !== 'special';
 
 export function toShelf(state, id) {
@@ -300,6 +312,60 @@ export function takeCurbFind(state, today = '') {
   state.garage.push(item);
   item.isNew = discover(state.dex, item.itemId, today);
   return item;
+}
+
+// ---- Growth ----
+// Table spaces come from the start number plus every bonus.
+export function fitSpaces(state) { state.slots = CONFIG.start.tableSpaces + bonuses(state).spaces; }
+
+export function buyUpgrade(state, id) {
+  const cost = nextCost(state, id);
+  if (cost === null || cost > state.cash) return false;
+  state.cash -= cost;
+  state.upgrades[id] = (state.upgrades[id] ?? 0) + 1;
+  fitSpaces(state);
+  return true;
+}
+
+// Hands over what new ranks bring. Returns { rank, rows, gift }, or null when there is nothing new.
+export function claimRanks(state) {
+  const rank = rankOf(state.xp);
+  if (rank <= state.rankSeen) return null;
+  const rows = RANKS.slice(state.rankSeen, rank);
+  const gift = rows.reduce((sum, r) => sum + (r.gift ?? 0), 0);
+  state.cash += gift;
+  state.rankSeen = rank;
+  fitSpaces(state);
+  return { rank, rows, gift };
+}
+
+export function setProfile(state, changes) {
+  state.profile = makeProfile({ ...state.profile, ...changes }, state.xp);
+}
+
+// ---- A new day ----
+// Swaps in fresh listings and the Daily Deals. Deals you are talking about stay, and so does the tutorial.
+// Returns { first, gap, streak, gift }, or null when it is still the same day.
+export function startDay(state, day) {
+  const { daily } = state;
+  const first = !daily.day;
+  const gap = first ? 0 : daysBetween(daily.day, day);
+  if (!first && (gap === 0 || gap === -1)) return null;      // one day back is only a time zone
+  const keep = (slot, i) => slot.listing?.meet.haggle || (state.tutorial === 'on' && i === 0);
+  const free = state.feed.map((slot, i) => (keep(slot, i) ? -1 : i)).filter((i) => i >= 0);
+  for (const i of free) state.feed[i] = { listing: null, refillAt: 0 };
+  daily.day = day;
+  const deals = dailyDeals(day, state.seed).filter((d) => !state.feed.some((s) => s.listing?.id === d.id) && !findOwned(state, d.id) && !state.shelf.some((x) => x.id === d.id));
+  for (const deal of deals) {
+    if (free.length) state.feed[free.shift()].listing = { ...deal, meet: freshMeet(state) };
+  }
+  for (const i of free) fillSlot(state, i);
+  if (gap < 0) return null;                                  // the clock was wrong before, so just carry on from today
+  daily.streak = first ? 1 : nextStreak(daily.streak, gap);
+  daily.best = Math.max(daily.best, daily.streak);
+  const gift = first ? 0 : streakGift(daily.streak);
+  state.cash += gift;
+  return { first, gap, streak: daily.streak, gift };
 }
 
 export { recommended };

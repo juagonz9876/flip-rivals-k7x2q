@@ -1,6 +1,6 @@
-import { CONFIG } from '../config.js';
-import { canSell, garageFull, isBroke, liveOffers, money } from '../state.js';
+import { canSell, garageFull, isBroke, liveOffers, money, shelfSpaces } from '../state.js';
 import { JULZ } from '../data/julz.js';
+import { rankOf } from '../systems/growth.js';
 import { itemArt } from './art.js';
 import { badge, esc, plural, says, tierBadge } from './dom.js';
 
@@ -21,7 +21,7 @@ export function garageView(state) {
   const empty = Math.max(0, state.slots - state.garage.length);
   return `<h1>Your table</h1>
     <dl class="stats"><div><dt>Total profit</dt><dd id="total-profit" class="${state.profit < 0 ? 'minus' : ''}">${money(state.profit)}</dd></div>
-      <div><dt>Flips</dt><dd>${state.flips}</dd></div><div><dt>XP</dt><dd>${state.xp}</dd></div></dl>
+      <div><dt>Flips</dt><dd>${state.flips}</dd></div><div><dt>Rank</dt><dd>${rankOf(state.xp)}</dd></div></dl>
     ${curbBanner(state)}
     <ul class="garage">${state.garage.map((item) => `<li><button class="owned" data-act="bench" data-id="${esc(item.id)}"><span class="photo ${item.cat}">${itemArt(item.itemId, item.tag)}${badge(item.tag)}</span>
       <span class="info"><b class="name">${esc(item.title)}</b><span>Paid <b>${money(item.paid + item.repairs)}</b>${item.repairs ? ' with repairs' : ''}</span>
@@ -36,7 +36,7 @@ export function shelfView(state) {
   const used = state.shelf.filter(canSell).length;
   const full = garageFull(state);
   const sorted = [...state.shelf].sort((x, y) => x.title.localeCompare(y.title));
-  return `<h1>Storage shelf</h1><p class="sub">${used} of ${CONFIG.shelf.spaces} spaces used. Keep doubles and favourites here. Nothing on the shelf is ever sold for you.</p>
+  return `<h1>Storage shelf</h1><p class="sub">${used} of ${shelfSpaces(state)} spaces used. Keep doubles and favourites here. Nothing on the shelf is ever sold for you.</p>
     ${full && used ? '<p class="note">Your table is full, so nothing can move back to it yet.</p>' : ''}
     ${sorted.length ? `<ul class="garage">${sorted.map((item) => `<li class="owned kept"><span class="photo ${item.cat}">${itemArt(item.itemId, item.tag)}${badge(item.tag)}</span>
       <span class="info"><b class="name">${esc(item.title)}</b>${counts[item.itemId] > 1 ? `<span class="double">You have ${counts[item.itemId]} on the shelf</span>` : ''}

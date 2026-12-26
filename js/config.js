@@ -2,6 +2,17 @@
 export const CONFIG = {
   start: { cash: 500, tableSpaces: 4 },
 
+  // XP needed for the next rank = base x rank to this power. The ranks are in js/data/ranks.js, upgrade prices in js/data/upgrades.js.
+  ranks: { base: 25, power: 1.2 },
+
+  // New listings each midnight, with three Daily Deals that are the same for everybody.
+  daily: {
+    maxAsks: [120, 400, 1500], minAskShare: 0.5,   // each deal asks between this share of its limit and the limit
+    askBelow: 0.85, tries: 3000,                   // and at most this share of its estimate
+    graceDays: 2,                                  // missed days that change nothing. A longer break halves the streak
+    giftBase: 15, giftPerDay: 5, giftMax: 50,      // cash for coming back
+  },
+
   shelf: { spaces: 24 },      // storage that does not use table space
 
   feed: {
@@ -62,7 +73,7 @@ export const CONFIG = {
     protectedPurchases: 3,             // the first purchases cannot hide a critical fault
   },
 
-  inspection: { checks: 3, findChance: 0.70, maxFindChance: 0.95, clueChance: 0.60, falseClueChance: 0.20 },
+  inspection: { checks: 3, findChance: 0.70, clueChance: 0.60, falseClueChance: 0.20 },
 
   haggle: {
     leverageShare: 0.6,       // share of found repair quotes that lowers the hidden price
@@ -113,6 +124,7 @@ export const CONFIG = {
 
   // When Julz gives her one-time tips. dexMany is a share of the Flipdex, the rest are counts and cash.
   tips: {
+    cashUpgrade: 700,       // cash that makes a first upgrade a good idea
     flipsFew: 5, flipsSome: 15, flipsMany: 40, cashSome: 1500, cashMany: 10000,
     dexSome: 10, dexMany: 0.5, bigTiers: ['epic', 'legendary', 'mythic', 'exotic'],
   },

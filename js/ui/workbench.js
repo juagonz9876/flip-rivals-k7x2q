@@ -1,7 +1,8 @@
 import { SPOTS } from '../data/text.js';
 import { itemById } from '../data/items.js';
 import { money, shelfFull } from '../state.js';
-import { diyChance, diyCost, valueLost } from '../systems/repair.js';
+import { bonuses } from '../systems/growth.js';
+import { diyChance, diyCost, shopCost, valueLost } from '../systems/repair.js';
 import { itemArt } from './art.js';
 import { BACK, badge, esc, tierBadge, traits } from './dom.js';
 import { sellingView } from './selling.js';
@@ -9,13 +10,15 @@ import { sellingView } from './selling.js';
 function faultCard(item, f, state) {
   const label = `${SPOTS[f.spot].label}: ${f.name}`;
   if (f.repaired) return `<li class="fault fixed"><b>${esc(label)}</b><p>Repaired</p></li>`;
-  const chance = diyChance(f);
-  const diy = diyCost(f);
+  const bonus = bonuses(state);
+  const chance = diyChance(f, bonus);
+  const diy = diyCost(f, bonus);
+  const shop = shopCost(f, bonus);
   const locked = Boolean(item.sale);
   return `<li class="fault"><b>${esc(label)}</b>${item.fresh?.includes(f.spot) ? '<em>New</em>' : ''}
     <p>Lowers the value by ${money(valueLost(item, f))}${f.failed ? `. Home repair failed ${f.failed === 1 ? 'once' : `${f.failed} times`}` : ''}</p>
     ${locked ? '' : `<div class="fixes">
-      <button data-act="shop" data-id="${f.spot}" ${f.quote > state.cash ? 'disabled' : ''}><b>Shop, ${money(f.quote)}</b><small>Always works</small></button>
+      <button data-act="shop" data-id="${f.spot}" ${shop > state.cash ? 'disabled' : ''}><b>Shop, ${money(shop)}</b><small>Always works</small></button>
       <button data-act="diy" data-id="${f.spot}" ${!chance || diy > state.cash ? 'disabled' : ''}><b>${chance ? `Do it yourself, ${money(diy)}` : 'Do it yourself'}</b><small>${chance ? `Works ${Math.round(chance * 100)}% of the time` : 'Too badly damaged'}</small></button>
     </div>`}</li>`;
 }

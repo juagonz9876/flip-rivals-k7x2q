@@ -1,6 +1,7 @@
 import { CONFIG } from '../config.js';
 import { makeRng } from '../rng.js';
 import { SPOTS } from '../data/text.js';
+import { closeGap } from './growth.js';
 
 export function damageChance(tag, seller, askRatio) {
   const d = CONFIG.damage;
@@ -38,8 +39,7 @@ export function currentValue(fullValue, faults) {
   return fullValue * Math.max(CONFIG.damage.minValueShare, 1 - lost);
 }
 
-export const findChance = (bonus = 0) =>
-  Math.min(CONFIG.inspection.maxFindChance, CONFIG.inspection.findChance + bonus);
+export const findChance = (bonus = 0) => closeGap(CONFIG.inspection.findChance, bonus);
 
 // The roll depends only on the listing and the spot, so reloading cannot change it.
 export function checkSpot(listing, spot, bonus = 0) {

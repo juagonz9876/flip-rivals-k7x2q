@@ -2,6 +2,8 @@
 import { CONFIG } from '../config.js';
 import { itemById } from '../data/items.js';
 import { progress } from './dex.js';
+import { levelOf, nextCost } from './growth.js';
+import { UPGRADES } from '../data/upgrades.js';
 
 const T = CONFIG.tips;
 const values = (state) => Object.values(state.dex);
@@ -21,6 +23,8 @@ export const MILESTONES = {
   flipsFew: (s) => s.flips >= T.flipsFew,
   cashMany: (s) => s.cash >= T.cashMany,
   cashSome: (s) => s.cash >= T.cashSome,
+  canUpgrade: (s) => s.flips > 0 && s.cash >= T.cashUpgrade
+    && Object.keys(UPGRADES).every((id) => !levelOf(s, id)) && Object.keys(UPGRADES).some((id) => nextCost(s, id) <= s.cash),
 };
 
 const fits = (state) => Object.keys(MILESTONES).filter((id) => !state.tips.includes(id) && MILESTONES[id](state));

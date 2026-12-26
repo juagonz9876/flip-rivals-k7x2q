@@ -13,7 +13,7 @@ export const JULZ = {
 
   // Her face for each moment: happy, excited, teasing or surprised.
   moods: {
-    title: 'happy', welcomeBack: 'excited', lessons: 'happy', firstFlip: 'excited', goodHaggle: 'excited', badDeal: 'teasing',
+    title: 'happy', welcomeBack: 'excited', newDay: 'excited', missedYou: 'happy', lessons: 'happy', firstFlip: 'excited', goodHaggle: 'excited', badDeal: 'teasing',
     rare: 'happy', epic: 'excited', legendary: 'excited', mythic: 'surprised', exotic: 'surprised', special: 'excited',
     rankUp: 'excited', milestones: 'happy', appraisal: 'happy', aurelia: 'excited', broke: 'happy', dedication: 'surprised',
   },
@@ -37,6 +37,26 @@ export const JULZ = {
     'Perfect timing. I just saw a very mysterious box go by.',
     'Hello again, superstar! Your table missed you. I may have told it stories.',
     'You came back! I had a feeling. My left skate always knows.',
+  ],
+
+  // The first visit of a new day. {name} becomes the player's name from the shop card.
+  newDay: [
+    'Good to see you, {name}! Fresh listings, fresh ice, and only one of us has crumbs on their jumpsuit.',
+    'A brand new day! I read every listing out loud to the bear. We have favourites.',
+    '{name}! You are here! Quick, the Daily Deals are still warm.',
+    'I swept, I fluffed, I tied nine bows. The shop is ready when you are, {name}.',
+    'New day, new treasures! Something in that list is going to surprise us. I can feel it in my laces.',
+    'Look who is back! Dot sent a little something for the cash box, and I only shook it once.',
+    'Hello, {name}! Overnight snow, sleepy sellers, good prices. My favourite kind of day.',
+  ],
+
+  // The first visit after a longer break. Warm, and never a word about what was missed.
+  missedYou: [
+    '{name}! Come in, come in! Nothing got old here, except one sandwich.',
+    'You are back! I saved your spot and kept the ribbon warm. Shall we have a look around?',
+    'There is my favourite dealer! The rink is always open for you, no matter how long the lap.',
+    'Oh, {name}, hello! I practised my curtsy for this. Ready? Ta-da!',
+    'Welcome home! I kept the best corner of the table dusted for you.',
   ],
 
   // The tutorial. These are instructions, so each step has one clear line.
@@ -135,7 +155,7 @@ export const JULZ = {
     ],
   },
 
-  // Waiting for ranks, which are not in the game yet.
+  // When you reach a new rank.
   rankUp: [
     'New rank! I made you a sash. It is mostly ribbon, but it is a very good ribbon.',
     'You ranked up! The shop feels taller. Or did I sew in a bigger bow?',
@@ -210,6 +230,13 @@ export const JULZ = {
       'With this much, a Legendary is within reach. Let us keep our eyes wide open.',
       'I tried to lift the cash box and it lifted me.',
       'Look what you built from one folding table! I am so proud of you.',
+    ],
+    canUpgrade: [
+      'That is enough for an upgrade! Have a look in the Shop tab, I drew hearts on the good ones.',
+      'We could make the shop better now! More table space is a lovely first upgrade.',
+      'Money in the box and a wobbly lamp above it. Shall we visit the Shop tab?',
+      'Upgrades help with every single flip, so an early one pays for itself. They are in the Shop tab!',
+      'I measured the room twice. A bigger table would fit! Tap Shop when you are ready.',
     ],
     dexSome: [
       'Your Flipdex is filling up! Tap a dark shape to get a hint about what is missing.',
