@@ -28,9 +28,9 @@ button:disabled { color: var(--soft); cursor: default; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
 
 /* Title */
-#title { position: fixed; inset: 0; z-index: 20; background: #3c5a8c; color: #fff9f2; }
+#title { position: fixed; inset: 0; z-index: 20; background: #bcd9ec; color: #fff9f2; }
 body[data-title="closed"] #title { visibility: hidden; }
-.scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scene { position: absolute; inset: 0; width: 100%; height: calc(100% - 84px); }   /* the ice goes on below, so the buttons do not cover Julz */
 .front { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: max(5vh, 24px) 20px calc(max(3vh, 18px) + env(safe-area-inset-bottom, 0px)); }
 .logo { text-align: center; }
 .logo h1 { font-size: clamp(58px, 17vw, 104px); line-height: .88; font-weight: 700; color: #fff6e6; text-shadow: 0 5px 0 #26324a; }
@@ -42,6 +42,9 @@ body[data-title="closed"] #title { visibility: hidden; }
 .start .main:disabled { background: #97284c; color: #ffe1e9; }
 .start .pair button { background: #26324a; color: #fff6e6; }
 #title-note:not(:empty) { background: #fffaf0; color: #22304a; border-radius: var(--r2); padding: 12px 14px; }
+.bubble { position: relative; background: #fffaf0; color: #22304a; border-radius: var(--r2); padding: 11px 15px; font-size: 16px; line-height: 1.35; text-align: center; }
+.bubble::before { content: ""; position: absolute; left: calc(50% - 11px); top: -13px; border: solid transparent; border-width: 0 11px 14px; border-bottom-color: #fffaf0; }
+.bubble:empty, #title-note:not(:empty) + .bubble { display: none; }
 
 /* Frame */
 #game { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); min-height: 100vh; }
@@ -64,6 +67,7 @@ main > h1 { margin-bottom: var(--s3); }
 #coach { position: sticky; top: 68px; z-index: 5; display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 10px; max-width: 1128px; margin: 10px auto 0; width: calc(100% - 24px); padding: 9px 6px 9px 10px; border-radius: var(--r2); background: var(--gold-soft); box-shadow: var(--low); font-size: 15px; line-height: 1.35; }
 #coach[hidden] { display: none; }
 #coach button { background: none; padding: 8px 10px; font-size: 14px; color: var(--soft); text-decoration: underline; text-underline-offset: 3px; }
+.says { display: flex; align-items: center; gap: var(--s3); }
 .face { width: 44px; height: 44px; border-radius: 50%; flex: none; }
 #toast { position: fixed; z-index: 30; left: 50%; bottom: 104px; translate: -50% 0; width: max-content; max-width: calc(100% - 32px); padding: 12px 18px; border-radius: var(--r2); background: #22304a; color: #fff6e6; box-shadow: var(--high); }
 #toast:empty { display: none; }
@@ -198,6 +202,13 @@ table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nu
   .dealing h1 { font-size: 20px; } .dealing .prices { font-size: 14px; } .dealing .prices b { font-size: 20px; }
   .dealing .chat ol { max-height: 150px; }
   .bench .frame { width: 190px; }
+}
+@media (max-height: 620px) {
+  .front { padding-top: 14px; padding-bottom: 12px; } .logo h1 { font-size: 50px; } .logo p { display: none; } .logo svg { width: 220px; margin-top: 8px; }
+  .start { gap: 8px; } .start .main { min-height: 52px; font-size: 20px; } .bubble { padding: 8px 12px; font-size: 15px; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .front { flex-direction: row; align-items: center; gap: 24px; padding-inline: 28px; } .start { width: 300px; } .bubble::before { display: none; }
 }
 @media (max-width: 379px) { .mark span { display: none; } }
 @media (min-width: 860px) {

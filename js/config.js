@@ -106,6 +106,12 @@ export const CONFIG = {
   // A free item when the garage is empty and cash is below this line.
   curbFind: { cashBelow: 30, valueLow: 40, valueHigh: 120, tries: 600 },
 
+  // When Julz gives her one-time tips. dexMany is a share of the Flipdex, the rest are counts and cash.
+  tips: {
+    flipsFew: 5, flipsSome: 15, flipsMany: 40, cashSome: 1500, cashMany: 10000,
+    dexSome: 10, dexMany: 0.5, bigTiers: ['epic', 'legendary', 'mythic', 'exotic'],
+  },
+
   // The first listing of a new game teaches the loop: cheap, with one fault you can find.
   tutorial: { askLow: 45, askHigh: 160, tries: 4000, minProfitShare: 0.15 },
 };

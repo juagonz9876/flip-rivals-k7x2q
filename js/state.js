@@ -23,6 +23,7 @@ export function newGame(seed) {
     dex: {},                 // item id -> { found, best, sold }
     met: {},                 // seller id -> finished meetings
     tutorial: 'on',
+    tips: [],                // the tips from Julz that were already read
   };
   for (let i = 0; i < CONFIG.feed.size; i++) state.feed.push({ listing: null, refillAt: 0 });
   state.feed[0].listing = { ...generateTutorial(`${seed}-${state.made++}`), meet: freshMeet() };

@@ -158,7 +158,21 @@ export function portrait(look) {
   return `<svg class="face" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#d5e8f4"/>${p('M6 48q1-14 18-14t18 14z', clothes)}${extra === 'bun' ? extras.bun : ''}${p('M12 24q-1-16 12-16t12 16l-2 8H14z', hair)}${e(24, 23.5, 10, 11.5, skin)}${p('M14 20q3-8 12-8 7 0 8 8-7 0-11-5-3 5-9 5z', hair)}${c(19.5, 23, 1.5, INK)}${c(28.5, 23, 1.5, INK)}${l('M20.500 29q3.500 2.500 7 0', INK, 1.5)}${extra === 'bun' ? '' : extras[extra] ?? ''}</svg>`;
 }
 export const sellerFace = (who) => portrait(SELLERS[who].look);
-export const DOT = ['#7a4a2f', '#f0c4a2', '#d9577e', 'hat'];
+
+// Julz, the shop guide. Her signature is the gold scarf with cream stripes.
+const JZ = { hair: '#4d2d52', shade: '#3a2140', skin: '#dda27c', coat: '#2f7f86', coat2: '#256a70', scarf: GOLD, scarf2: '#c98d1e' };
+const jzHead = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">${p('M7-13q15-5 16 9 0 11-7 15 2-9-3-14z', JZ.hair)}${p('M7-13q15-5 16 9 0 3-1 6-3-10-15-11z', JZ.shade)}${c(8, -12.5, 2.8, '#d9577e')}
+  ${p('M-12 1q-1-16 12-16T12 1l-2 7h-20z', JZ.hair)}${e(0, 0.5, 10, 11.5, JZ.skin)}${p('M-10.500-1q0-11 10-11.500 10 0 11 11-6-1-9-6-4 6-12 6.500z', JZ.hair)}
+  ${c(-4.2, 1, 1.5, INK)}${c(4.2, 1, 1.5, INK)}${e(-6.6, 4.6, 2, 1.2, '#d9577e', 'opacity=".45"')}${e(6.6, 4.6, 2, 1.2, '#d9577e', 'opacity=".45"')}${p('M-3.500 5q3.500 1 7 0-.5 4-3.500 4t-3.500-4z', '#fff')}${l('M-3.500 5q3.500 1 7 0-.5 4-3.500 4t-3.500-4z', INK, 1)}</g>`;
+
+export const julzFace = () => `<svg class="face" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#f7d3dc"/>${p('M6 48q1-14 18-14t18 14z', JZ.coat)}${jzHead(23, 21, 1)}
+  ${r(12, 31, 23, 7.5, JZ.scarf, 3.7)}${p('M17 31h4l-1 7.500h-4zM26 31h4l1 7.500h-4z', CREAM)}${p('M27 36h8l2 12h-8z', JZ.scarf2)}${p('M28 40h7.700l.6 3.500h-7.700z', CREAM)}</svg>`;
+
+// Julz behind the table on the title screen, waving. 120 x 130, placed inside the title picture.
+export const julzFigure = () => `${p('M84 78q14-8 17-30l11 2q-1 30-20 44z', JZ.coat2)}${c(107, 44, 8.5, CREAM)}${r(99, 48, 15, 6, '#d9577e', 3)}
+  ${p('M24 130q-2-48 12-54 24-9 48 0 14 6 12 54z', JZ.coat)}${p('M24 130q-2-48 12-54 3-1 6-2-8 20-4 56z', JZ.coat2)}${l('M61 86v44', JZ.coat2, 2)}${c(66, 102, 2, CREAM)}${c(66, 116, 2, CREAM)}
+  ${jzHead(60, 42, 2.1)}${r(34, 64, 52, 16, JZ.scarf, 8)}${p('M43 64h8l-2 16h-8zM67 64h8l2 16h-8z', CREAM)}
+  ${p('M38 74h17l-5 44H32z', JZ.scarf2)}${p('M36.500 84h17.300l-1 9H35.500zM34.300 101h17.500l-1 9H33z', CREAM)}${l('M34 118v7M39 118v7M44 118v7M49 118v7', JZ.scarf2, 2.4)}${star(76, 92, 6, GOLD)}`;
 
 const flake = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${many(3, (i) => `<path d="M0-6V6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" transform="rotate(${i * 60})"/>`)}</g>`;
 export { flake };

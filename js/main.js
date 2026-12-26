@@ -1,11 +1,12 @@
 import { CONFIG } from './config.js';
-import { LESSONS } from './data/text.js';
+import { JULZ } from './data/julz.js';
 import { SPECIAL_ITEMS, LISTABLE, itemById } from './data/items.js';
 import { randomSeed } from './rng.js';
 import { SaveError, decode, encode, keepBackup, loadGame, saveGame, KEYS } from './save.js';
 import * as S from './state.js';
+import { dueTip, readTip } from './systems/tips.js';
 import { lesson } from './systems/tutorial.js';
-import { DOT, portrait } from './ui/art.js';
+import { julzFace, julzFigure } from './ui/art.js';
 import { esc, icon, today } from './ui/dom.js';
 import { dexEntry, dexView } from './ui/flipdex.js';
 import { feedView, timeLeft } from './ui/feed.js';
@@ -107,17 +108,26 @@ function render({ top = false } = {}) {
   if (key) [...document.querySelectorAll(`#screen [data-act="${key[0]}"]`)].find((b) => b.dataset.id === key[1])?.focus({ preventScroll: true });
 }
 
+// After a tip is read, Julz waits for the next purchase or sale before giving another.
+let tipsQuietAt = -1;
+const deals = () => state.purchases + state.flips;
+
+// The bubble from Julz: a lesson during the first flip, later a tip. Never a tip in the middle of a deal.
 function coach(listing, item) {
   const box = $('#coach');
   document.querySelectorAll('nav .glow').forEach((el) => el.classList.remove('glow'));
   const now = lesson(state, view, listing, item);
-  box.hidden = !now;
-  if (!now) return;
-  if (box.dataset.id !== now.id || !box.firstChild) {
-    box.dataset.id = now.id;
-    box.innerHTML = `${portrait(DOT)}<p>${esc(LESSONS[now.id])}</p><button data-act="skip-lessons">Skip</button>`;
+  const tip = now || listing || tipsQuietAt === deals() ? null : dueTip(state);
+  const id = now?.id ?? tip;
+  box.hidden = !id;
+  if (!id) { box.dataset.id = ''; return; }
+  if (box.dataset.id !== id) {
+    box.dataset.id = id;
+    box.innerHTML = `${julzFace()}<p><b class="sr">${esc(JULZ.name)}: </b>${esc(now ? JULZ.lessons[id] : JULZ.tips[id])}</p>
+      ${now ? '<button data-act="skip-lessons">Skip</button>' : `<button data-act="read-tip" data-id="${id}">Got it</button>`}`;
+    if (tip) announce(`${JULZ.name}: ${JULZ.tips[tip]}`);
   }
-  const target = now.target && document.querySelector(now.target);
+  const target = now?.target && document.querySelector(now.target);
   target?.classList.add('glow');
 }
 
@@ -213,7 +223,7 @@ function replaceGame(next) {
   state = next;
   Object.assign(view, { cat: 'all', dexCat: 'all', dexTier: 'all', feedScroll: 0 });
   if (sheet.open) sheet.close();
-  $('#coach').dataset.id = '';
+  tipsQuietAt = -1;
   goMarket();
   persist();
 }
@@ -293,7 +303,7 @@ const actions = {
     if (!r) return;
     view.screen = 'garage';
     render({ top: true });
-    openSheet(receiptView(r, state.cash, r.taught ? LESSONS.done : ''));
+    openSheet(receiptView(r, state.cash, r.taught ? JULZ.lessons.done : ''));
     countTo($('#won'), r.profit, (v) => (v > 0 ? '+' : '') + S.money(v), 0);
     play(r.profit > 0 ? 'sale' : 'loss');
     if (r.profit > 0) { const at = $('#won').getBoundingClientRect(); sparkles(at.left + at.width / 2, at.top, 18, sheet); }
@@ -306,7 +316,8 @@ const actions = {
   preview: (tier) => { sheet.close(); spotlight(example(tier), () => openSheet(menu.tiersView())); },
   theme: (id) => { settings.theme = id; if (id === 'auto') delete document.documentElement.dataset.theme; keepSettings(); openMenu(); },
   lessons: () => { state.tutorial = 'on'; $('#coach').dataset.id = ''; sheet.close(); render(); },
-  'skip-lessons': () => { state.tutorial = 'done'; render(); },
+  'skip-lessons': () => { state.tutorial = 'done'; tipsQuietAt = deals(); render(); },
+  'read-tip': (id) => { play('tap'); readTip(state, id); tipsQuietAt = deals(); render(); },
   credits: () => openSheet(menu.creditsView()),
   export: () => { persist(); openSheet(menu.exportView(encode(state))); },
   download: () => {
@@ -383,11 +394,16 @@ sheet.addEventListener('close', () => { if (elsewhere) sheet.showModal(); });   
 
 // ---- Title screen ----
 let started = Boolean(loaded.state);
+function greet() {
+  const { first, back } = JULZ.title;
+  $('#julz-says').textContent = started ? back[state.flips % back.length] : first;
+}
 function showTitle() {
   persist();
   document.body.dataset.title = 'open';
   $('#game').inert = true;
   $('#play').textContent = started ? 'Continue' : 'Play';
+  greet();
   $('#play').focus({ preventScroll: true });
 }
 $('#play').addEventListener('click', () => {
@@ -404,6 +420,8 @@ $('#title-credits').addEventListener('click', () => openSheet(menu.creditsView()
 
 applySettings();
 render();
+$('#julz').innerHTML = julzFigure();
+greet();
 $('#play').textContent = started ? 'Continue' : 'Play';
 for (const b of document.querySelectorAll('#title button')) b.disabled = false;
 const NOTES = {

@@ -1,4 +1,5 @@
 import { money } from '../state.js';
+import { julzFace } from './art.js';
 import { esc, tierBadge } from './dom.js';
 
 export function receiptView(r, cash, lesson = '') {
@@ -11,5 +12,5 @@ export function receiptView(r, cash, lesson = '') {
       <div class="total"><dt>Profit</dt><dd id="won" class="${r.profit < 0 ? 'minus' : 'plus'}">${good ? '+' : ''}${money(r.profit)}</dd></div>
       <div><dt>XP earned</dt><dd>+${r.xp}</dd></div>
       <div><dt>Cash now</dt><dd>${money(cash)}</dd></div></dl>
-    ${lesson ? `<p class="note">${esc(lesson)}</p>` : ''}<button class="main">Done</button></form>`;
+    ${lesson ? `<div class="note says">${julzFace()}<p>${esc(lesson)}</p></div>` : ''}<button class="main">Done</button></form>`;
 }

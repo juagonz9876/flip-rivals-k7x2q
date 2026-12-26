@@ -5,8 +5,9 @@ import { itemById } from './data/items.js';
 import { SPOTS } from './data/text.js';
 import { ERAS, quirksFor } from './data/traits.js';
 import { newGame } from './state.js';
+import { MILESTONES } from './systems/tips.js';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 export const KEYS = { main: 'fliprivals.save', backup: 'fliprivals.save.backup', broken: 'fliprivals.save.broken' };
 const APP = 'flip-rivals';
 
@@ -23,6 +24,8 @@ export const MIGRATIONS = {
       tutorial: old.flips ? 'done' : 'on',
     };
   },
+  // 2: before Julz gave tips. Milestones that were already passed count as read, so they do not all pop up at once.
+  2: (old) => ({ ...old, tips: Object.keys(MILESTONES).filter((id) => MILESTONES[id](old)) }),
 };
 
 export class SaveError extends Error {}
@@ -122,6 +125,7 @@ export function checkState(raw) {
     xp: int(raw.xp, 'XP'), profit: int(raw.profit, 'profit', -Infinity), flips: int(raw.flips, 'flips'),
     curbFinds: int(raw.curbFinds, 'counter'), awards: int(raw.awards, 'counter'),
     dex: {}, met: {}, tutorial: raw.tutorial === 'on' ? 'on' : 'done',
+    tips: [...new Set(list(raw.tips, 'tips', 200))].filter((id) => has(MILESTONES, id)),
   };
   need(state.feed.length === CONFIG.feed.size, 'listings');
   need(isObject(raw.dex) && isObject(raw.met), 'Flipdex');

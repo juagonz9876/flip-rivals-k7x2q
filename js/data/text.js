@@ -86,21 +86,3 @@ export const REPLIES = {
   callback: ['Wait! {ask}, final price.', 'Hold on. {ask}, and that is it.'],
   letGo: ['Suit yourself. Someone else will take it.'],
 };
-
-// Dot runs the snack bar and teaches new dealers.
-export const LESSONS = {
-  pick: 'Welcome to the rink! I am Dot, I run the snack bar. See the glowing listing? Tap it and let us go and meet the seller.',
-  check: 'Read what they wrote. One line gives a problem away. Tap the spot you think it means.',
-  talk: 'You found something! That is worth money. Now tap Talk price.',
-  talkClean: 'No luck there. You can use another check, or tap Talk price.',
-  point: 'Tell them what you found. Tap Point out damage and watch the price drop.',
-  offer: 'Now slide to a price you like and make an offer. Watch what they do with their hands, everyone has a tell.',
-  pay: 'You agreed on a price. Pay and take it home.',
-  gone: 'They left. It happens to everybody. Back to the listings and try another one.',
-  bench: 'Everything you buy goes on your table. Tap it to see what is really wrong with it.',
-  repair: 'Compare the two numbers: what the fault costs you, and what the repair costs. Fix it if it is worth it.',
-  list: 'Looking good. Pick a price inside the recommended range and list it.',
-  wait: 'Now we wait for buyers. It takes a few seconds. Want a cocoa?',
-  sell: 'An offer! Accept it, or hold out for a better one. Bargain hunters always come first.',
-  done: 'That is a flip! Every item you bring home is recorded in your Flipdex. Fill it up, dealer.',
-};
