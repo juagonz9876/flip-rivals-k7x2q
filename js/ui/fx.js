@@ -3,6 +3,7 @@ import { CONFIG } from '../config.js';
 import { itemById } from '../data/items.js';
 import { itemArt, tierIcon } from './art.js';
 import { esc } from './dom.js';
+import { julzFace, julzPicture } from './julz.js';
 import { play } from './sound.js';
 
 const calmQuery = matchMedia('(prefers-reduced-motion: reduce)');
@@ -45,7 +46,8 @@ let closeSpotlight = null;
 export const spotlightOpen = () => closeSpotlight !== null;
 
 // Epic and above get the whole screen. A tap or any key skips it. done() always runs once.
-export function spotlight(itemId, done = () => {}) {
+// remark: what Julz says about it, { text, mood }. For the two grandest tiers she skates in.
+export function spotlight(itemId, done = () => {}, remark = null) {
   closeSpotlight?.();
   const item = itemById(itemId); const tier = CONFIG.tiers[item.tier];
   play(item.tier);
@@ -56,7 +58,7 @@ export function spotlight(itemId, done = () => {}) {
   box.style.setProperty('--time', `${tier.revealMs}ms`);
   box.innerHTML = `<div class="beam left"></div><div class="beam right"></div><div class="rays"></div>
     <div class="star-item">${itemArt(itemId)}</div>
-    <div class="star-words"><p class="tier ${item.tier}">${tierIcon(item.tier)}${tier.label}</p><h2>${esc(item.name)}</h2>${item.story ? `<p>${esc(item.story)}</p>` : ''}<p class="skip">Tap to continue</p></div>
+    <div class="star-words"><p class="tier ${item.tier}">${tierIcon(item.tier)}${tier.label}</p><h2>${esc(item.name)}</h2>${item.story ? `<p>${esc(item.story)}</p>` : ''}${remark ? `<div class="says">${['exotic', 'special'].includes(item.tier) ? julzPicture({ look: 'skating', mood: remark.mood }) : julzFace(remark.mood)}<p>${esc(remark.text)}</p></div>` : ''}<p class="skip">Tap to continue</p></div>
     ${item.tier === 'special' ? `<div class="petals">${Array.from({ length: 18 }, (_, i) => `<i style="--l:${(i * 37) % 100}%;--w:${900 + (i % 6) * 350}ms;--h:${(i % 5) * 160}ms">${tierIcon('special')}</i>`).join('')}</div>` : ''}`;
   document.body.append(box);
   box.focus({ preventScroll: true });

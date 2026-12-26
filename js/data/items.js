@@ -141,7 +141,7 @@ function entry(type, id, tier, name, maker, base, extra = {}) {
 
 export const ITEMS = [
   ...TYPES.flatMap((t) => Object.entries(t.items).map(([key, [tier, name, maker, base]]) => entry(t, `${t.id}-${key}`, tier, name, maker, base))),
-  ...[...STORIES, ...SPECIALS].map((s) => entry(typeById.get(s.type), s.id, s.tier, s.name, s.maker, s.base, { hint: s.hint, story: s.story, colors: s.colors, ...(s.art && { art: s.art }) })),
+  ...[...STORIES, ...SPECIALS].map((s) => entry(typeById.get(s.type), s.id, s.tier, s.name, s.maker, s.base, { hint: s.hint, story: s.story, colors: s.colors, ...(s.art && { art: s.art }), ...(s.fan && { fan: s.fan }), ...(s.awardedBy && { awardedBy: s.awardedBy }), ...(s.dedication && { dedication: s.dedication }) })),
 ];
 
 const byId = new Map(ITEMS.map((i) => [i.id, i]));

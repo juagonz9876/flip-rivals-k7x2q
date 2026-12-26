@@ -1,14 +1,23 @@
 import { CONFIG } from '../config.js';
+import { JULZ } from '../data/julz.js';
 import { SELLERS } from '../data/characters.js';
 import { SPOTS } from '../data/text.js';
 import { itemById } from '../data/items.js';
+import { makeRng } from '../rng.js';
 import { foundFaults, garageFull, knowsTell, money, projectedProfit } from '../state.js';
 import { itemArt, sellerFace } from './art.js';
-import { BACK, badge, esc, plural, tierBadge, traits } from './dom.js';
+import { BACK, badge, esc, plural, says, tierBadge, traits } from './dom.js';
 
 const spotState = (l, spot) => (l.meet.found.includes(spot) ? 'bad' : l.meet.checked.includes(spot) ? 'ok' : 'new');
 
-function inspection(l) {
+// An appraisal tip that stays the same for this listing. Aurelia's things make her forget the tip.
+function julzTip(l) {
+  const about = itemById(l.itemId).fan === 'aurelia' ? 'aurelia' : 'appraisal';
+  const lines = about === 'aurelia' ? JULZ.aurelia : JULZ.appraisal[l.cat];
+  return says({ text: makeRng(`${l.seed}/julz`).pick(lines), mood: JULZ.moods[about] }, 'tip');
+}
+
+function inspection(l, state) {
   const { meet } = l;
   const rows = itemById(l.itemId).spots.map(([spot], i) => {
     const st = spotState(l, spot);
@@ -19,7 +28,8 @@ function inspection(l) {
       <i>${i + 1}</i><b>${SPOTS[spot].label}</b><span>${text}</span></button></li>`;
   }).join('');
   return `<section class="inspect"><h2>Inspect <span>${plural(meet.checksLeft, 'check')} left</span></h2>
-    <ul>${rows}</ul><p class="hint">A check can miss a problem. The description may point you to the right spot.</p></section>`;
+    <ul>${rows}</ul><p class="hint">A check can miss a problem. The description may point you to the right spot.</p>
+    ${state.tutorial === 'on' ? '' : julzTip(l)}</section>`;
 }
 
 function photo(l, view) {
@@ -107,7 +117,7 @@ export function meetView(l, state, view) {
       ${dealing ? '' : `<blockquote>${sellerFace(l.who)}<p><b>${esc(who.name)}</b> <small>${esc(who.role)}</small><br>${esc(l.description)}</p></blockquote>`}
     </div>
     <div class="right">
-      ${dealing ? deal(l, state, view) : inspection(l)}
+      ${dealing ? deal(l, state, view) : inspection(l, state)}
       ${dealing && !over ? `<button class="link" data-act="look">Inspect again, ${plural(l.meet.checksLeft, 'check')} left</button>` : ''}
       ${dealing ? '' : `<div class="bar"><button class="main" data-act="deal">${l.meet.haggle ? 'Back to the deal' : 'Talk price'}</button></div>`}
     </div></div>`;

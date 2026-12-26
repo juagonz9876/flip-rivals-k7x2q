@@ -4,11 +4,12 @@ import { SPECIAL_ITEMS, LISTABLE, itemById } from './data/items.js';
 import { randomSeed } from './rng.js';
 import { SaveError, decode, encode, keepBackup, loadGame, saveGame, KEYS } from './save.js';
 import * as S from './state.js';
+import { dueAward } from './systems/awards.js';
 import { dueTip, readTip } from './systems/tips.js';
 import { lesson } from './systems/tutorial.js';
-import { julzFace, julzFigure } from './ui/art.js';
+import { julzFace, julzFigure } from './ui/julz.js';
 import { esc, icon, today } from './ui/dom.js';
-import { dexEntry, dexView } from './ui/flipdex.js';
+import { dexEntry, dexView, secretView } from './ui/flipdex.js';
 import { feedView, timeLeft } from './ui/feed.js';
 import { countTo, isBig, sparkles, spotlight, spotlightOpen } from './ui/fx.js';
 import { garageView, shelfView } from './ui/garage.js';
@@ -99,7 +100,7 @@ function render({ top = false } = {}) {
   const log = $('#log');
   if (log) log.scrollTop = log.scrollHeight;
   coach(listing, item);
-  const now = `${view.screen}/${view.id}/${view.stage}`;
+  const now = place();
   if (now !== lastScreen) {
     lastScreen = now;
     screen.classList.remove('enter'); void screen.offsetWidth; screen.classList.add('enter');
@@ -113,19 +114,49 @@ let tipsQuietAt = -1;
 const deals = () => state.purchases + state.flips;
 
 // The bubble from Julz: a lesson during the first flip, later a tip. Never a tip in the middle of a deal.
+// She picks a different line each time. moment: a key in JULZ.moods.
+const lastLine = {};
+function remark(moment, lines = JULZ[moment]) {
+  const fresh = lines.filter((x) => x !== lastLine[moment]);
+  const text = fresh[Math.floor(Math.random() * fresh.length)];
+  lastLine[moment] = text;
+  return { text, mood: JULZ.moods[moment] };
+}
+const aboutTier = (tier) => (JULZ.reveals[tier] ? remark(tier, JULZ.reveals[tier]) : null);
+
+// A remark in the bubble that stays until the player moves on.
+const place = () => `${view.screen}/${view.id}/${view.stage}`;
+let saying = null;
+function sayNow(what) { if (state.tutorial !== 'on') saying = { ...what, place: place(), n: (saying?.n ?? 0) + 1 }; }
+
+function cheerDeal() {
+  const { ask, meet } = current();
+  if (meet.haggle.status === 'agreed' && meet.haggle.price <= ask * CONFIG.julz.goodHaggle) sayNow(remark('goodHaggle'));
+}
+
+// Hands over any Special the player has earned, then carries on.
+function giveAwards(next) {
+  const id = dueAward(state);
+  if (!id || !S.awardSpecial(state, id, 'milestone', today())) { next(); return; }
+  persist();
+  spotlight(id, () => giveAwards(next), aboutTier('special'));
+}
+
 function coach(listing, item) {
   const box = $('#coach');
   document.querySelectorAll('nav .glow').forEach((el) => el.classList.remove('glow'));
   const now = lesson(state, view, listing, item);
-  const tip = now || listing || tipsQuietAt === deals() ? null : dueTip(state);
-  const id = now?.id ?? tip;
+  if (saying && saying.place !== place()) saying = null;
+  const tip = now || saying || listing || tipsQuietAt === deals() ? null : dueTip(state);
+  const id = now?.id ?? (saying ? `say-${saying.n}` : tip);
   box.hidden = !id;
   if (!id) { box.dataset.id = ''; return; }
   if (box.dataset.id !== id) {
     box.dataset.id = id;
-    box.innerHTML = `${julzFace()}<p><b class="sr">${esc(JULZ.name)}: </b>${esc(now ? JULZ.lessons[id] : JULZ.tips[id])}</p>
-      ${now ? '<button data-act="skip-lessons">Skip</button>' : `<button data-act="read-tip" data-id="${id}">Got it</button>`}`;
-    if (tip) announce(`${JULZ.name}: ${JULZ.tips[tip]}`);
+    const { text, mood } = now ? { text: JULZ.lessons[id], mood: JULZ.moods.lessons } : saying ?? remark('milestones', JULZ.milestones[id]);
+    box.innerHTML = `${julzFace(mood)}<p><b class="sr">${esc(JULZ.name)}: </b>${esc(text)}</p>
+      ${now ? '<button data-act="skip-lessons">Skip</button>' : saying ? '<button data-act="hush">Got it</button>' : `<button data-act="read-tip" data-id="${id}">Got it</button>`}`;
+    if (!now) announce(`${JULZ.name}: ${text}`);
   }
   const target = now?.target && document.querySelector(now.target);
   target?.classList.add('glow');
@@ -215,6 +246,7 @@ function move(m) {
   if (!reply) return;
   play(MOVE_SOUNDS[reply] ?? 'offer');
   if (current().meet.haggle.status === 'open' && state.cash >= 1) setOffer(view.offer);
+  cheerDeal();
   render();
   announce(current().meet.log.at(-1).text);
 }
@@ -261,8 +293,9 @@ const actions = {
     const first = S.reveal(state, id);
     Object.assign(view, { screen: 'meet', id, stage: h ? 'deal' : 'look', reveal: first && !isBig(tier) });
     if (h?.status === 'open' && state.cash >= 1) startOffer();
+    if (first && tier === 'rare') sayNow(aboutTier(tier));
     render({ top: true });
-    if (first && isBig(tier)) spotlight(itemId); else play(first ? tier : 'glide');
+    if (first && isBig(tier)) spotlight(itemId, undefined, aboutTier(tier)); else play(first ? tier : 'glide');
     view.reveal = false;
     if (first) announce(`${CONFIG.tiers[tier].label} item`);
   },
@@ -283,10 +316,10 @@ const actions = {
   pointOut: () => move({ type: 'pointOut' }),
   cashNow: () => move({ type: 'cashNow' }),
   walk: () => move({ type: 'walk' }),
-  accept: () => { if (S.acceptAsk(state, view.id)) { play('agree'); render(); } },
+  accept: () => { if (S.acceptAsk(state, view.id)) { play('agree'); cheerDeal(); render(); } },
   decline: () => { play('glide'); S.removeListing(state, view.id); goMarket(); },
   'leave-gone': () => { play('glide'); S.removeListing(state, view.id); goMarket(); },
-  buy: () => { const item = S.buy(state, view.id, today()); if (item) { play('sale'); goMarket(); showBought(item); } },
+  buy: () => { const item = S.buy(state, view.id, today()); if (item) { play('sale'); goMarket(); giveAwards(() => showBought(item)); } },
   bench: openBench,
   'to-garage': () => { play('glide'); view.screen = 'garage'; render({ top: true }); },
   shop: (spot) => fix(spot, 'shop'),
@@ -303,17 +336,25 @@ const actions = {
     if (!r) return;
     view.screen = 'garage';
     render({ top: true });
-    openSheet(receiptView(r, state.cash, r.taught ? JULZ.lessons.done : ''));
+    openSheet(receiptView(r, state.cash, r.taught ? remark('firstFlip') : r.profit < 0 ? remark('badDeal') : null));
     countTo($('#won'), r.profit, (v) => (v > 0 ? '+' : '') + S.money(v), 0);
     play(r.profit > 0 ? 'sale' : 'loss');
     if (r.profit > 0) { const at = $('#won').getBoundingClientRect(); sparkles(at.left + at.width / 2, at.top, 18, sheet); }
   },
-  curb: () => { const item = S.takeCurbFind(state, today()); if (item) openBench(item.id); },
+  curb: () => { const item = S.takeCurbFind(state, today()); if (item) giveAwards(() => openBench(item.id)); },
   'dex-cat': (id) => { play('tap'); view.dexCat = id; render(); },
   'dex-tier': (id) => { play('tap'); view.dexTier = id; render(); keepChipVisible(); },
   'dex-open': (id) => { play(state.dex[id] ? 'knock' : 'tap'); openSheet(dexEntry(state, id)); },
+  'look-inside': (id) => {
+    if ($('#secret').firstChild) return;
+    $('#secret').innerHTML = secretView(id);
+    play('special');
+    const at = $('#secret').getBoundingClientRect();
+    sparkles(at.left + at.width / 2, at.top, 16, sheet);
+  },
+  hush: () => { saying = null; play('tap'); render(); },
   tiers: () => { play('tap'); openSheet(menu.tiersView()); },
-  preview: (tier) => { sheet.close(); spotlight(example(tier), () => openSheet(menu.tiersView())); },
+  preview: (tier) => { sheet.close(); spotlight(example(tier), () => openSheet(menu.tiersView()), aboutTier(tier)); },
   theme: (id) => { settings.theme = id; if (id === 'auto') delete document.documentElement.dataset.theme; keepSettings(); openMenu(); },
   lessons: () => { state.tutorial = 'on'; $('#coach').dataset.id = ''; sheet.close(); render(); },
   'skip-lessons': () => { state.tutorial = 'done'; tipsQuietAt = deals(); render(); },
@@ -348,7 +389,7 @@ function keepChipVisible() {
 }
 
 // Actions that only look around. Everything else is saved straight away.
-const LOOKING = new Set(['title', 'menu', 'mute', 'filter', 'less', 'more', 'ask-less', 'ask-more', 'dex-cat', 'dex-tier', 'dex-open', 'tiers', 'preview', 'theme', 'credits', 'export', 'download', 'copy', 'import', 'check-import', 'ask-new', 'back', 'look', 'to-garage', 'nav']);
+const LOOKING = new Set(['title', 'menu', 'mute', 'filter', 'less', 'more', 'ask-less', 'ask-more', 'dex-cat', 'dex-tier', 'dex-open', 'tiers', 'preview', 'theme', 'credits', 'export', 'download', 'copy', 'import', 'check-import', 'ask-new', 'back', 'look', 'look-inside', 'hush', 'to-garage', 'nav']);
 
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-act]');
@@ -395,8 +436,10 @@ sheet.addEventListener('close', () => { if (elsewhere) sheet.showModal(); });   
 // ---- Title screen ----
 let started = Boolean(loaded.state);
 function greet() {
-  const { first, back } = JULZ.title;
-  $('#julz-says').textContent = started ? back[state.flips % back.length] : first;
+  const fan = started && Math.random() < CONFIG.julz.aureliaGreeting;
+  const { text, mood } = remark(fan ? 'aurelia' : started ? 'welcomeBack' : 'title');
+  $('#julz-says').textContent = text;
+  $('#julz').innerHTML = julzFigure({ mood, look: started ? 'skating' : 'everyday' });
 }
 function showTitle() {
   persist();
@@ -414,13 +457,13 @@ $('#play').addEventListener('click', () => {
   $('#title-note').textContent = '';
   render({ top: true });
   persist();
+  giveAwards(() => render());
 });
 $('#title-sound').addEventListener('click', () => { settings.muted = !settings.muted; keepSettings(); play('knock'); });
 $('#title-credits').addEventListener('click', () => openSheet(menu.creditsView()));
 
 applySettings();
 render();
-$('#julz').innerHTML = julzFigure();
 greet();
 $('#play').textContent = started ? 'Continue' : 'Play';
 for (const b of document.querySelectorAll('#title button')) b.disabled = false;

@@ -17,7 +17,7 @@ const token = (name) => {
 
 test('text is readable in light and dark mode', () => {
   const pairs = [];
-  for (const text of ['ink', 'soft', 'rose-ink', 'good', 'bad']) for (const ground of ['bg', 'card', 'bar', 'sunk']) pairs.push([text, ground]);
+  for (const text of ['ink', 'soft', 'rose-ink', 'good', 'bad']) for (const ground of ['bg', 'card', 'bar', 'sunk', 'rain-1', 'rain-2', 'rain-3', 'rain-4', 'rain-5']) pairs.push([text, ground]);
   pairs.push(['on-rose', 'rose'], ['ink', 'gold-soft'], ['soft', 'gold-soft']);
   for (const [text, ground] of pairs) {
     [0, 1].forEach((mode) => {

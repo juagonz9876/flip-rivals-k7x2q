@@ -12,8 +12,8 @@ dialog[open] { animation: pop var(--slow) cubic-bezier(.2, 1.3, .5, 1); }
 
 /* Sparkles */
 .sparkles { position: absolute; z-index: 60; pointer-events: none; }
-.sparkles i { position: absolute; width: 22px; height: 22px; margin: -11px; fill: #ffd977; animation: fly 1s calc(var(--d)) cubic-bezier(.1, .7, .4, 1) both; }
-.sparkles i:nth-child(3n) { fill: #ffb3c8; } .sparkles i:nth-child(3n + 1) { fill: #fff; stroke: #7fb4d6; }
+.sparkles i { position: absolute; width: 22px; height: 22px; margin: -11px; fill: #ffe3a3; animation: fly 1s calc(var(--d)) cubic-bezier(.1, .7, .4, 1) both; }
+.sparkles i:nth-child(3n) { fill: #ffb3c8; } .sparkles i:nth-child(3n + 1) { fill: #fff; stroke: #c9b1ec; }
 @keyframes fly { 0% { scale: 0; } 25% { scale: var(--s); } 100% { translate: var(--x) var(--y); scale: 0; rotate: 140deg; } }
 
 /* Small spotlight, for Common, Uncommon and Rare */
@@ -38,16 +38,17 @@ dialog[open] { animation: pop var(--slow) cubic-bezier(.2, 1.3, .5, 1); }
 .mythic > .rays { animation-duration: 18s, var(--time); opacity: .5; }
 .exotic > .rays { opacity: .6; background: repeating-conic-gradient(#e5484d 0 10deg, transparent 10deg 20deg, #f0a92c 20deg 30deg, transparent 30deg 40deg, #3fb877 40deg 50deg, transparent 50deg 60deg, #4a97ec 60deg 70deg, transparent 70deg 80deg, #a765e0 80deg 90deg, transparent 90deg 100deg, #ec6aa5 100deg 110deg, transparent 110deg 120deg); }
 @keyframes spin { to { rotate: 360deg; } }
-.star-item { position: relative; width: min(76vw, 400px); animation: rise var(--time) cubic-bezier(.2, 1.2, .4, 1) both; } .star-item svg { position: relative; width: 100%; }
-.legendary .star-item { width: min(82vw, 440px); } .mythic .star-item { width: min(86vw, 470px); } .exotic .star-item { width: min(90vw, 500px); }
+.star-item { position: relative; width: min(76vw, 400px, 46vh); animation: rise var(--time) cubic-bezier(.2, 1.2, .4, 1) both; } .star-item svg { position: relative; width: 100%; }
+.legendary .star-item { width: min(82vw, 440px, 50vh); } .mythic .star-item { width: min(86vw, 470px, 52vh); } .exotic .star-item { width: min(90vw, 500px, 54vh); }
 @keyframes rise { 0%, 25% { scale: .2; opacity: 0; translate: 0 70px; } 45% { opacity: 1; } 75% { scale: 1.12; } }
-.star-words { position: relative; max-width: 460px; display: grid; justify-items: center; gap: 8px; text-align: center; animation: words .4s calc(var(--time) * .6) both; }
+.star-words { position: relative; z-index: 1; max-width: 460px; display: grid; justify-items: center; gap: 8px; text-align: center; animation: words .4s calc(var(--time) * .6) both; }
 @keyframes words { from { opacity: 0; translate: 0 14px; } }
-.star-words h2 { font-size: 34px; justify-content: center; } .star-words .tier { font: 600 21px var(--display); color: var(--c); } .star-words .gem { width: 28px; height: 28px; color: var(--c); } .skip { font-size: 15px; opacity: .8; margin-top: 6px; }
+.star-words h2 { font-size: 34px; justify-content: center; } .star-words .tier { font: 600 21px var(--display); color: var(--c); } .star-words .gem { width: 28px; height: 28px; color: var(--c); } .star-words .says { text-align: left; font-size: 16px; line-height: 1.35; padding: 8px 14px; border-radius: 18px; background: #fffaf3; color: #40304a; } .star-words .julz { width: 66px; flex: none; margin: -8px 0 -4px; }
+.skip { font-size: 15px; opacity: .8; margin-top: 6px; }
 
-/* Special: no beams. The dark melts into pink and hearts fall like snow. */
-.spotlight.special { background: #f7d3e0; color: #4a1f36; animation: melt 1.4s ease-out; }
-@keyframes melt { from { background: #0e1629; } }
+/* Special: no beams. The dark melts into the pastel rainbow and hearts fall like snow. */
+.spotlight.special { background: linear-gradient(135deg, #fff3cd, #d9f5e7 26%, #fddbe7 52%, #e8defa 76%, #d8edfb); color: #4a2540; animation: melt 1.4s ease-out; }
+@keyframes melt { from { background-color: #0e1629; filter: brightness(.15); } }
 .special > .beam { display: none; }
 .star-item::before { content: ""; position: absolute; left: -12%; right: -12%; bottom: -5%; height: 20%; border-radius: 50%; background: var(--c); opacity: .24; }
 .spotlight.special::before { content: ""; position: absolute; left: 50%; top: 40%; width: 640px; height: 640px; margin: -320px; border-radius: 50%; background: radial-gradient(circle, #fff 12%, #fff0 66%); animation: breathe 2.8s ease-in-out infinite; }

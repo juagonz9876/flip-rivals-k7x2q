@@ -266,10 +266,10 @@ export function toTable(state, id) {
 
 export const AWARD_REASONS = ['event', 'milestone', 'collection', 'couple'];
 
-// Placeholder: the only way a Special item enters the game. Nothing calls it yet.
+// The only way a Special item enters the game. js/systems/awards.js decides when one is due.
 export function awardSpecial(state, itemId, reason, today = '') {
   const item = itemById(itemId);
-  if (item?.tier !== 'special' || !AWARD_REASONS.includes(reason)) return null;
+  if (item?.tier !== 'special' || !(item.awardedBy ?? AWARD_REASONS).includes(reason)) return null;
   const id = `${state.seed}/award/${state.awards++}`;
   const owned = {
     id, seed: id, itemId, cat: item.cat, tier: item.tier, title: item.name, era: 'Modern', quirk: 'none', tag: 'Mint',

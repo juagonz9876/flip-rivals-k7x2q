@@ -1,8 +1,8 @@
 import { CONFIG } from '../config.js';
 import { canSell, garageFull, isBroke, liveOffers, money } from '../state.js';
 import { JULZ } from '../data/julz.js';
-import { itemArt, julzFace } from './art.js';
-import { badge, esc, plural, tierBadge } from './dom.js';
+import { itemArt } from './art.js';
+import { badge, esc, plural, says, tierBadge } from './dom.js';
 
 function status(item) {
   if (item.sale) {
@@ -15,7 +15,7 @@ function status(item) {
 }
 
 export const curbBanner = (state) => (isBroke(state)
-  ? `<div class="curb"><div class="says">${julzFace()}<p>${esc(JULZ.broke)}</p></div><button class="main" data-act="curb">Take it home</button></div>` : '');
+  ? `<div class="curb">${says({ text: JULZ.broke, mood: JULZ.moods.broke })}<button class="main" data-act="curb">Take it home</button></div>` : '');
 
 export function garageView(state) {
   const empty = Math.max(0, state.slots - state.garage.length);

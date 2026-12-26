@@ -30,9 +30,14 @@ export const STORIES = [
   { id: 'story-first', type: 'practice', tier: 'exotic', name: 'The First Pair', maker: 'unknown', base: 14000, colors: ['#c98f5a', '#7c4f27'],
     hint: 'Older than the rink. Older than the town.',
     story: 'Found in the wall when the first rink was torn down: small, hand stitched, one lace replaced with ribbon. The note inside says, "For whoever is brave enough to go first."' },
+  { id: 'story-aurelia', type: 'program', tier: 'legendary', name: 'Aurelia Frost\'s Signed Program', maker: 'press', base: 2100, colors: ['#b9a3e0', '#e58fb0'], fan: 'aurelia',
+    hint: 'Signed by a champion, seconds after she landed.',
+    story: 'Aurelia Frost signed exactly one program on the night she first landed the Snowloop. She was still out of breath, so the last letter goes all the way off the page.' },
 ];
 
 // Special items are never bought. They are given for something the player did.
+// awardedBy: the only reasons that can give it. dedication: a hidden message, found by tapping the picture in the Flipdex.
+// fan: 'aurelia' marks the items of Aurelia Frost, the invented champion Julz adores.
 export const SPECIALS = [
   { id: 'special-table', type: 'bag', tier: 'special', name: 'The Folding Table Bag', maker: 'pondlight', base: 0, colors: ['#f3b6cb', '#c9668b'],
     hint: 'For someone who started with nothing but a table.', story: 'You carried a whole shop in this once. It still has a price tag stuck to the bottom.' },
@@ -42,4 +47,10 @@ export const SPECIALS = [
     hint: 'For someone who finished what they collected.', story: 'A tiny figurine of you, holding a tiny figurine. Best not to look too closely.' },
   { id: 'special-pair', type: 'gown', tier: 'special', name: 'The Pair Skate Scarf Dress', maker: 'thimble', base: 0, colors: ['#f6b3c9', '#d0668f'],
     hint: 'It takes two people to earn this.', story: 'Knitted as one very long scarf for two people who kept skating apart. Then somebody had a better idea.' },
+  { id: 'special-snowloop', type: 'major', tier: 'special', name: 'The Snowloop Medal', maker: 'swan', base: 0, colors: ['#f3a9c4', '#fff3d6'], fan: 'aurelia', awardedBy: ['milestone', 'couple'],
+    hint: 'A champion gave it away. Finish something, and you may see why.',
+    story: 'Aurelia Frost won this championship medal with the first Snowloop anyone had ever landed. She said it should go to somebody who finishes what they start.' },
+  { id: 'special-golden', type: 'hard', art: 'golden', tier: 'special', name: 'The Golden Skate Guard', maker: 'glacier', base: 0, colors: ['#f0c86a', '#c9962f'], fan: 'aurelia', awardedBy: ['milestone', 'couple'], dedication: 'For Julz',
+    hint: 'There is only one, and it guards a champion\'s blade.',
+    story: 'Aurelia Frost wore it on the walk to the ice before every Snowloop. It has never touched the ground. There is something tiny scratched on the inside, where only a friend would look.' },
 ];

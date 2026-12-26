@@ -11,9 +11,9 @@ import { tellOf } from '../js/systems/haggle.js';
 import { generateListing, generateTutorial } from '../js/systems/listings.js';
 import * as S from '../js/state.js';
 
-test('the catalog has 40 base types, 10 story items and about 100 items', () => {
+test('the catalog has 40 base types, 11 story items and about 100 items', () => {
   assert.equal(TYPES.length, 40);
-  assert.equal(STORIES.length, 10);
+  assert.equal(STORIES.length, 11);
   assert.ok(ITEMS.length >= 100);
   assert.ok(STORIES.every((s) => ['epic', 'legendary', 'mythic', 'exotic'].includes(s.tier) && s.story.length > 60));
 });

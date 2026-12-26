@@ -69,6 +69,7 @@ const ART = {
   figure: (a, b) => bladeArt(a, b, { picks: 1, curl: true, gold: true }),
 
   hard: (a, b, t) => p('M16 26h88q8 0 8 9v16q0 9-8 9H16q-8 0-8-9V35q0-9 8-9z', b) + p('M16 26h88q8 0 8 9v8H8v-8q0-9 8-9z', a) + r(20, 32, 80, 5, INK, 2.5) + l('M48 50q3-6 6 0t6 0 6 0 6 0', STEEL, 2.6) + many(8, (i) => r(16 + i * 11.6, 60, 7, 4, INK, 1)) + star(26, 49, 4, t) + star(96, 49, 4, t),
+  golden: (a, b, t) => ART.hard(a, b, t) + p('M56 24l-9 14 6-1 2 5 5-17zM64 24l9 14-6-1-2 5-5-17z', '#cf5c86') + p('M60 22q-8-13-19-9-4 9 0 17 11 2 19-8zM60 22q8-13 19-9 4 9 0 17-11 2-19-8z', '#ec7fa4') + c(60, 22, 4, '#cf5c86') + star(20, 14, 7, '#fff3cf') + star(101, 74, 6, '#fff3cf'),
   soaker: (a, b, t) => p('M20 34q-8 2-9 14t10 14q40 8 78 0 12-2 11-15t-11-14q-20 4-39 3t-40-2z', a) + p('M11 50q1 11 10 12 40 8 78 0 11-2 11-13-14 8-50 8t-49-7z', b, 'opacity=".6"') + r(40, 28, 42, 12, t, 6) + many(6, (i) => l(`M${45 + i * 6.4} 30v8`, '#fff', 1.4)) + many(7, (i) => c(22 + i * 13, 50 + (i % 2) * 5, 1.7, CREAM)) + c(100, 45, 2, INK) + l('M94 52q5 4 10 0', INK, 1.8),
   glow: (a, b) => many(3, (i) => e(60, 46, 56 - i * 7, 30 - i * 4, '#ffe38a', 'opacity=".22"')) + r(12, 32, 96, 26, b, 12) + r(12, 32, 96, 15, a, 9) + many(6, (i) => c(24 + i * 14.4, 45, 5, ['#ff8fb0', '#ffe066', '#8fe3ff'][i % 3]) + c(22.6 + i * 14.4, 43.4, 1.6, '#fff')) + r(48, 58, 24, 5, INK, 2),
 
@@ -158,21 +159,6 @@ export function portrait(look) {
   return `<svg class="face" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#d5e8f4"/>${p('M6 48q1-14 18-14t18 14z', clothes)}${extra === 'bun' ? extras.bun : ''}${p('M12 24q-1-16 12-16t12 16l-2 8H14z', hair)}${e(24, 23.5, 10, 11.5, skin)}${p('M14 20q3-8 12-8 7 0 8 8-7 0-11-5-3 5-9 5z', hair)}${c(19.5, 23, 1.5, INK)}${c(28.5, 23, 1.5, INK)}${l('M20.500 29q3.500 2.500 7 0', INK, 1.5)}${extra === 'bun' ? '' : extras[extra] ?? ''}</svg>`;
 }
 export const sellerFace = (who) => portrait(SELLERS[who].look);
-
-// Julz, the shop guide. Her signature is the gold scarf with cream stripes.
-const JZ = { hair: '#4d2d52', shade: '#3a2140', skin: '#dda27c', coat: '#2f7f86', coat2: '#256a70', scarf: GOLD, scarf2: '#c98d1e' };
-const jzHead = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">${p('M7-13q15-5 16 9 0 11-7 15 2-9-3-14z', JZ.hair)}${p('M7-13q15-5 16 9 0 3-1 6-3-10-15-11z', JZ.shade)}${c(8, -12.5, 2.8, '#d9577e')}
-  ${p('M-12 1q-1-16 12-16T12 1l-2 7h-20z', JZ.hair)}${e(0, 0.5, 10, 11.5, JZ.skin)}${p('M-10.500-1q0-11 10-11.500 10 0 11 11-6-1-9-6-4 6-12 6.500z', JZ.hair)}
-  ${c(-4.2, 1, 1.5, INK)}${c(4.2, 1, 1.5, INK)}${e(-6.6, 4.6, 2, 1.2, '#d9577e', 'opacity=".45"')}${e(6.6, 4.6, 2, 1.2, '#d9577e', 'opacity=".45"')}${p('M-3.500 5q3.500 1 7 0-.5 4-3.500 4t-3.500-4z', '#fff')}${l('M-3.500 5q3.500 1 7 0-.5 4-3.500 4t-3.500-4z', INK, 1)}</g>`;
-
-export const julzFace = () => `<svg class="face" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#f7d3dc"/>${p('M6 48q1-14 18-14t18 14z', JZ.coat)}${jzHead(23, 21, 1)}
-  ${r(12, 31, 23, 7.5, JZ.scarf, 3.7)}${p('M17 31h4l-1 7.500h-4zM26 31h4l1 7.500h-4z', CREAM)}${p('M27 36h8l2 12h-8z', JZ.scarf2)}${p('M28 40h7.700l.6 3.500h-7.700z', CREAM)}</svg>`;
-
-// Julz behind the table on the title screen, waving. 120 x 130, placed inside the title picture.
-export const julzFigure = () => `${p('M84 78q14-8 17-30l11 2q-1 30-20 44z', JZ.coat2)}${c(107, 44, 8.5, CREAM)}${r(99, 48, 15, 6, '#d9577e', 3)}
-  ${p('M24 130q-2-48 12-54 24-9 48 0 14 6 12 54z', JZ.coat)}${p('M24 130q-2-48 12-54 3-1 6-2-8 20-4 56z', JZ.coat2)}${l('M61 86v44', JZ.coat2, 2)}${c(66, 102, 2, CREAM)}${c(66, 116, 2, CREAM)}
-  ${jzHead(60, 42, 2.1)}${r(34, 64, 52, 16, JZ.scarf, 8)}${p('M43 64h8l-2 16h-8zM67 64h8l2 16h-8z', CREAM)}
-  ${p('M38 74h17l-5 44H32z', JZ.scarf2)}${p('M36.500 84h17.300l-1 9H35.500zM34.300 101h17.500l-1 9H33z', CREAM)}${l('M34 118v7M39 118v7M44 118v7M49 118v7', JZ.scarf2, 2.4)}${star(76, 92, 6, GOLD)}`;
 
 const flake = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${many(3, (i) => `<path d="M0-6V6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" transform="rotate(${i * 60})"/>`)}</g>`;
 export { flake };
