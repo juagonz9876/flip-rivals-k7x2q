@@ -1,8 +1,10 @@
 # Flip Rivals: game spec
 
-**Status: spec approved on 2026-12-26 with all three defaults. M1a and M1b are built. Do not start the next milestone until the owner says so.**
+**Status: M1a, M1b and M2 (foundation, figure skating theme) are built. M2 is committed but not pushed. Do not push or start the next milestone until the owner says so.**
 
-Flip Rivals is a free browser game about buying, fixing and reselling things. It is made for two players, "Player 1" and "Player 2", and solo play must be fully fun on its own. This file may end up in a public repository, so keep real names out of it.
+Flip Rivals is a free browser game. You run a figure skating pro-shop and memorabilia dealer, starting from a folding table outside a small local rink. You buy, fix and resell gear, costumes and collectibles. Later the shop grows into a rink-side shop, then a boutique near the big arenas. It is made for two players, "Player 1" and "Player 2", and solo play must be fully fun on its own. The repository is public, so keep real names out of it.
+
+**Tone:** cozy rink-town, friendly and funny, with glamorous spotlights for rare finds.
 
 ## How to resume
 
@@ -25,7 +27,9 @@ Flip Rivals is a free browser game about buying, fixing and reselling things. It
 - Phone first (360 px wide and up), touch targets at least 44 px, dark mode, works on PC.
 - No purchases, cheat menus, chat, personal data, analytics or tracking.
 - Progress comes only from time and skill. Sessions last 10 to 15 minutes, with fresh listings every day.
-- Theme: trading cards, electronics, car parts, consoles, wheels and cars. All names, brands, art and code are original. No real brands or logos.
+- Theme: figure skating, since 2026-12-26. It replaced cars and electronics.
+- Everything is invented: no real skaters or likenesses, no real competitions, logos or brands, and nothing from Roblox (names, art, music, code).
+- Everything is free: no paid services or assets. Every asset is listed in `ASSETS.md`.
 
 ---
 
@@ -35,8 +39,8 @@ Flip Rivals is a free browser game about buying, fixing and reselling things. It
 
 One flip should take about 75 seconds of attention, so a session holds about 10 flips. Several can overlap: one item is on sale while you inspect the next.
 
-1. **Browse** the market feed. Each listing has a picture, price, condition tag, estimated value, seller and description.
-2. **Meet** the seller and spend a limited number of checks inspecting the item.
+1. **Browse** the listings. Each has a picture, price, condition tag, estimated value and seller. Its tier stays hidden until you meet the seller.
+2. **Meet** the seller. A spotlight reveals the tier. Spend a limited number of checks inspecting the item.
 3. **Haggle**, using any damage you found as leverage, or walk away for free.
 4. **Workbench** reveals every remaining fault. Repair it, or sell as is.
 5. **List** the item at a price you choose.
@@ -48,23 +52,37 @@ The three skills to master are reading a listing, knowing when to walk away, and
 ## 1.2 Listing generator
 
 - The feed shows 12 listings. A bought or dismissed one is replaced after 45 seconds of play.
-- The whole feed refreshes at local midnight. Three **Daily Deals** use the date as their seed, so both players see the same three. The other nine differ, which gives the two players different things to trade.
-- Half of the listings are drawn from categories that suit your current cash. When a listing is created, the generator makes sure at least 4 of the 12 cost no more than your cash.
+- Later: the whole feed refreshes at local midnight. Three **Daily Deals** use the date as their seed, so both players see the same three. The other nine differ, which gives the two players different things to trade.
+- In half of the listings, tiers that suit your current cash are 2.2 times as likely. When a listing is created, the generator makes sure at least 4 of the 12 cost no more than your cash.
 - Everything about a listing, including its hidden damage and every dice roll, comes from its seed. Reloading cannot change an outcome.
 
 **Condition tags**
 
 | Tag | Value multiplier | Share of listings | Base damage odds |
 |---|---|---|---|
-| Like New | 1.00 | 12% | 12% |
-| Good | 0.85 | 30% | 25% |
-| Fair | 0.68 | 32% | 40% |
-| Rough | 0.48 | 19% | 58% |
-| For Parts | 0.28 | 7% | 80% |
+| Mint | 1.00 | 12% | 12% |
+| Fine | 0.85 | 32% | 25% |
+| Worn | 0.66 | 34% | 40% |
+| Rusty | 0.42 | 22% | 62% |
 
-**Seller types** (the player learns to recognise them from name, photo and wording)
+**Tiers**
 
-| Seller | Share | Asking price vs estimate | Will drop | Damage risk | Patience |
+| Tier | Colour, shape | Share of listings | Base value | Spotlight |
+|---|---|---|---|---|
+| Common | gray circle | 46% | $30 to $60 | 0.5 s |
+| Uncommon | green triangle | 26% | $80 to $175 | 0.7 s |
+| Rare | blue diamond | 14.5% | $180 to $420 | 0.95 s |
+| Epic | purple pentagon | 7.5% | $450 to $800 | 1.7 s, full screen |
+| Legendary | gold star | 3.5% | $1,200 to $2,200 | 2.1 s, adds rays |
+| Mythic | red flame | 1.7% | $2,500 to $6,000 | 2.5 s, bigger |
+| Exotic | rainbow snowflake | 0.8% | $7,000 to $15,000 | 3 s, rainbow rays |
+| Special | pink-white glowing heart | never listed | not for sale | 3.2 s, its own effect |
+
+**Special items** never appear in listings and cannot be sold. They will come only from events, milestones, finished collections and couple goals. `awardSpecial()` in `state.js` is the placeholder. Nothing in the game calls it yet.
+
+**Kinds of seller.** 11 invented characters share these 5 kinds. Each character has a look, a voice and two gestures.
+
+| Kind | Share | Asking price vs estimate | Will drop | Damage risk | Patience |
 |---|---|---|---|---|---|
 | Casual | 34% | 80 to 100% | 8 to 18% | x1.0 | 4 |
 | In a rush | 16% | 68 to 86% | 10 to 25% | x1.1 | 3 |
@@ -72,27 +90,18 @@ The three skills to master are reading a listing, knowing when to walk away, and
 | Reseller | 18% | 88 to 108% | 8 to 20% | x1.0 | 4 |
 | Sketchy | 14% | 55 to 80% | 10 to 30% | x1.9 | 3 |
 
-**Categories**
+**Tells.** When price talk starts, the seller shows one of two gestures. One means they would drop at least as much as the middle of their range, the other means less. The meaning is explained after you have finished one meeting with that character.
 
-| Category | Unlocks at rank | Base value |
-|---|---|---|
-| Trading cards | 1 | $20 to $400 |
-| Electronics | 1 | $40 to $900 |
-| Car parts | 1 | $60 to $1,200 |
-| Consoles | 2 | $120 to $1,500 |
-| Wheels | 4 | $200 to $3,500 |
-| Project cars | 6 | $1,800 to $9,000 |
-| Street cars | 11 | $9,000 to $35,000 |
-| Dream cars | 17 | $35,000 to $120,000 |
+**Categories (12):** boots, blades, guards, costumes, pins, trading cards, programs, medals, posters, warm-ups, trophies, rink life.
 
-Each category launches with 8 items, each with a common, uncommon and rare variant.
+**Catalog.** 40 base types make 100 items: 86 regular, 10 story items (Epic and up, hand written) and 4 Special. The 96 that can be listed count for the Flipdex total. A copy of an item is base type + maker + era + condition + quirk, with its own unique id, so thousands of different copies exist and trading can be added later. To grow the catalog, add keys to a type in `js/data/items.js` or add a new file of types. **Never change or reuse an item id**, because saves and the Flipdex use them.
 
 ## 1.3 Hidden damage and inspection
 
-- Every item has **5 inspection spots**. A wheel has lip, spokes, barrel, tire and balance. A console has shell, ports, disc drive, fan and storage.
+- Every item has **5 inspection spots**. Boots have leather, ankle, tongue, eyelets and sole. Blades have edge, toe picks, plate, chrome and screws.
 - A damaged item has 1, 2 or 3 faults (65%, 27%, 8%), each on a different spot.
 - You get **3 checks** per meeting. Checking a faulty spot finds the fault 70% of the time. Tools raise both numbers.
-- **Clues:** each fault has a 60% chance of leaving a hint in the description or photo, such as "runs a little warm" for a fan. 20% of listings also carry a misleading hint. Clues tell a good player where to spend checks.
+- **Clues:** each fault has a 60% chance of leaving a hint in the description, such as "I ironed it back on. Twice." for a patch. 20% of listings also carry a misleading hint. Clues tell a good player where to spend checks.
 - A suspiciously low price raises the damage odds, so bargains are a real gamble.
 - Beginner protection: the first 3 purchases cannot have a critical fault.
 
@@ -126,21 +135,36 @@ From milestone 3, trade levels improve DIY odds and make shop repair cheaper.
 
 - The game shows a recommended price based on true current value. You choose the real one.
 - Listing within 5% of the recommendation gets the most offers. Interest falls to nothing at 35% above it. Pricing low brings no extra buyers, it only loses money.
-- At a fair price about 4 offers arrive per minute of play. Up to 4 are held, each for 2 minutes of play. They keep arriving slowly while you are away and do not expire then.
+- At a fair price about 4 offers arrive per minute of play. Up to 4 are held, each for 2 minutes of play. 
 - Buyers are lowballers (25%), fair (45%), keen (25%) and fans (5%, may pay over your price).
 - Local buyers cost a 5% fee. Selling to the other player has no fee.
 - An offer keeps its place on screen until it leaves. Declining one makes room for another buyer.
 - Changing the price means taking the item down, which clears its offers. Items on sale cannot be repaired.
-- Offers while you are away need saves, so they arrive with M2.
-- You start with 4 garage slots and can buy up to 12.
+- Offers while you are away are not built yet. The game pauses when it is closed or hidden.
+- The **shelf** has 24 more spaces for doubles and favourites. Items there cannot be repaired or sold until they move back to the table. Special items do not use shelf space.
+- You start with 4 table spaces and can earn up to 12 (later).
 
-## 1.7 Flip Rank
+## 1.7 Flipdex
 
-- 30 ranks. Each flip gives XP based on profit. A losing flip still gives a little.
-- Every rank gives something: a category, a tool, a garage slot, a cosmetic or a perk choice.
-- At ranks 5, 10, 15, 20 and 25 choose 1 of 3 perks, such as "+1 check on wheels", "sellers have +1 patience" or "first offer is never a lowball".
-- **Tools** bought with cash: flashlight (+5% detection), multimeter (+10% on electronics and consoles), OBD scanner (+15% on cars), pro kit (+1 check).
-- **New Garage** (optional, from rank 30): restart rank and cash, keep the collection and cosmetics, and earn a permanent perk slot.
+- A collection book of every item. Undiscovered items show a dark silhouette and a hint. Discovered ones show name, tier, maker, first-found date, best flip and number sold.
+- An item is discovered when you buy it, not when you look at it.
+- Filters for category and tier, with completion bars per category and overall. Special items are counted apart, so the book can be finished without them.
+
+## 1.7b Ranks and shop growth (proposed, next milestone)
+
+XP is already counted and saved. The proposal is that ranks become the growth of the shop:
+
+| Ranks | Shop | Opens |
+|---|---|---|
+| 1 to 9 | Folding table | More table spaces, first tools |
+| 10 to 19 | Rink-side shop | Shelves that show items off, regular customers, side jobs |
+| 20 to 30 | Arena boutique | Rare consignments, better buyers |
+
+- Every rank gives something: a tool, a space, a decoration or a perk choice.
+- At ranks 5, 10, 15, 20 and 25 choose 1 of 3 perks, such as "+1 check on blades", "sellers have +1 patience" or "first offer is never a lowball".
+- **Tools** bought with cash: flashlight (+5% detection), magnifier (+10% on cards, pins, programs and posters), blade gauge (+15% on blades), pro kit (+1 check).
+- Tiers are not locked behind ranks. Your cash already decides what you can buy.
+- **New Season** (optional, from rank 30): restart rank and cash, keep the Flipdex and decorations, and earn a permanent perk slot.
 
 ## 1.8 Side jobs
 
@@ -148,10 +172,10 @@ Each job is a skill minigame of 30 to 60 seconds with its own trade level from 1
 
 | Job | Minigame | Helps with |
 |---|---|---|
-| Wheel refinishing | Trace the rim with steady pressure | Wheels, car parts |
-| Console repair | Match and seat components before time runs out | Consoles, electronics |
-| Card grading | Spot flaws and assign the right grade | Trading cards |
-| Detailing | Clean every patch without over-polishing | All cars |
+| Blade sharpening | Trace the edge with steady pressure | Blades, guards |
+| Costume mending | Place crystals and stitches before the music ends | Costumes, warm-ups |
+| Card grading | Spot flaws and assign the right grade | Cards, programs, posters, pins |
+| Boot polishing | Clean every patch without over-polishing | Boots, medals, trophies |
 
 Each trade level gives +2% DIY success and 2% cheaper shop repair in its categories. Trade level 3 unlocks the matching business.
 
@@ -160,9 +184,9 @@ Each trade level gives +2% DIY success and 2% cheaper shop repair in its categor
 | Business | Needs trade level 3 in | Cost | Income per minute |
 |---|---|---|---|
 | Card stall | Card grading | $600 | $0.75 |
-| Repair bench | Console repair | $4,000 | $3 |
-| Wheel shop | Wheel refinishing | $18,000 | $10 |
-| Detail van | Detailing | $60,000 | $30 |
+| Sharpening hut | Blade sharpening | $4,000 | $3 |
+| Costume rental | Costume mending | $18,000 | $10 |
+| Skate counter | Boot polishing | $60,000 | $30 |
 
 - Each has 5 levels. Upgrade cost grows x1.8 per level and income x1.4.
 - Income keeps building for up to **4 hours** while away, then waits to be collected.
@@ -173,16 +197,16 @@ Each trade level gives +2% DIY success and 2% cheaper shop repair in its categor
 
 At most one event per 4 minutes of play. None can take cash the player already has.
 
-1. **Storage unit:** bid on a mystery lot after seeing only 2 of its 5 items.
-2. **Garage sale:** 5 cheap items, 60 seconds to choose.
+1. **Locker clear-out:** bid on a mystery lot after seeing only 2 of its 5 items.
+2. **Rink swap meet:** 5 cheap items, 60 seconds to choose.
 3. **Buyer rush:** double offers in one category for 3 minutes.
 4. **Price crash:** one category drops 20% until tomorrow. Good time to buy.
-5. **Barn find:** a rare car part or car with very high damage odds.
+5. **Attic find:** a high-tier item with very high damage odds.
 6. **Swap offer:** someone offers an item instead of cash.
 7. **Impatient seller:** one listing gets cheaper every 10 seconds until someone takes it.
 8. **Expert visit:** free full inspection of one item.
 9. **Double or nothing buyer:** a quick pricing puzzle for a better offer.
-10. **Curb find:** a free, badly damaged item. From M1b this is also the safety net: with an empty garage and under $30, a free Rough or For Parts item worth $40 to $120 is always on offer, with no critical faults.
+10. **Curb find:** a free, badly damaged item. This is already built as the safety net: with an empty table and shelf and under $30, a free Worn or Rusty item worth $40 to $120 is always on offer, with no critical faults.
 
 ## 1.11 Daily and weekly rotation
 
@@ -192,8 +216,8 @@ At most one event per 4 minutes of play. None can take cash the player already h
 | Weekly (Monday 00:00 UTC) | Market theme, category price trends, a collection set, a new contest |
 
 - **Daily modifiers:** Rainy Day (sellers drop further), Picky Buyers (repaired items +8%), Fast Market (double offer speed), Honest Day (no misleading clues), and more.
-- **Wanted orders:** "Needs a Good or better console, pays 110% of estimate, no fee."
-- **Weekly themes:** Wheel Week, Retro Week, Project Car Week, Card Craze.
+- **Wanted orders:** "Needs Fine or better boots, pays 110% of estimate, no fee."
+- **Weekly themes:** Sequin Week, Retro Week, Winter Cup Week, Card Craze.
 - **Collection sets:** keep 5 themed items instead of selling them, for a permanent trophy and small perk.
 - There are no login streaks. Missing a day never costs anything.
 
@@ -201,7 +225,7 @@ At most one event per 4 minutes of play. None can take cash the player already h
 
 - One player creates a room and gets a long random room code. The other enters it once. No email, no password.
 - Players use nicknames and pick an avatar from a list.
-- The shared page shows both players' rank, total profit, best flip, garage and recent flips.
+- The shared page shows both players' rank, total profit, best flip, Flipdex and recent flips.
 - **Player sales:** offer an item at 50 to 150% of its recommended price. Known faults are always shown. No fee. It gives half XP and can happen once per item per day, so passing an item back and forth earns nothing.
 - Both can play at different times. Nobody has to be online for a sale to finish.
 
@@ -216,17 +240,18 @@ At most one event per 4 minutes of play. None can take cash the player already h
 
 # 2. Formula sheet
 
-Every number here lives in `js/config.js`. `U(a, b)` is a seeded random number between a and b.
+Every number here lives in `js/config.js`, except era and quirk multipliers, which sit with their names in `js/data/traits.js`. `U(a, b)` is a seeded random number between a and b.
 
 ## Pricing
 
 ```
-fullValue   = basePrice * variantMult * conditionMult * marketTrend
+fullValue   = base * eraMult * quirkMult * conditionMult * marketTrend
 estimate    = fullValue * U(0.94, 1.06)
 askPrice    = estimate * U(seller.askLow, seller.askHigh)
 sellerFloor = askPrice * (1 - U(seller.dropLow, seller.dropHigh))
-variantMult = common 1.0, uncommon 1.4, rare 2.5   (share 75%, 20%, 5%)
-marketTrend = 0.85 to 1.15, set weekly
+eraMult     = 1950s 1.20, 1970s 1.10, 1980s 1.05, 1990s 1.00, 2000s 0.95, Modern 1.00
+quirkMult   = 0.95 to 1.22, see js/data/traits.js   (30% of copies have none)
+marketTrend = 1 for now, later 0.85 to 1.15, set weekly
 ```
 
 ## Damage
@@ -300,15 +325,17 @@ upgrade   = baseCost * 1.8 ^ (level - 1)
 
 ## Balance check
 
-A simulation of these flip formulas, 10 flips per session, starting with $500:
+A simulation that plays the real game code with the M2 items, one flip at a time, starting with $500. Middle result of 15 games each:
 
-| Player | Margin on a typical flip | Flips that lose money | After 5 sessions | After 10 | After 20 |
+| Player | Margin on a typical flip | Flips that lose money | Cash after 50 flips | After 100 | After 200 |
 |---|---|---|---|---|---|
-| Careless (pays asking price, no checks) | -4% | 59% | $260, rank 4 | $100, rank 6 | $70, rank 8 |
-| Average | +15% | 17% | $2,000, rank 6 | $5,700, rank 8 | $26,500, rank 11 |
-| Skilled | +31% | 4% | $4,000, rank 6 | $15,700, rank 9 | $131,000, rank 15 |
+| Careless (pays asking price, no checks) | -4% | 55% | $340 | $200 | $90 |
+| Average | +13% | 20% | $1,100 | $2,500 | $6,000 |
+| Skilled | +38% | 4% | $2,000 | $4,600 | $16,700 |
 
-What it does **not** cover: variants, tools, upgrade spending, garage slots, DIY repairs, jobs, businesses, events, or how long a flip takes a real person. Those numbers are starting guesses. Late-game cash grows fast for a skilled player, so retune after milestone 2 with real play.
+All three had about 55 of the 96 Flipdex items after 100 flips, and about 80 of 96 after 200 for the two that make money. The first tutorial listing always leaves room for a profit.
+
+What it does **not** cover: home repairs, holding out for the best offer on several items at once, or how long a flip takes a real person. Retune with real play.
 
 ---
 
@@ -318,46 +345,43 @@ What it does **not** cover: variants, tools, upgrade spending, garage slots, DIY
 
 ```
 flip-rivals/
-  index.html            one page, all screens
-  CLAUDE.md             this file
-  package.json          marks the code as modules, lists no packages
+  index.html            one page: title screen, frame, message if the game cannot start
+  CLAUDE.md  README.md  ASSETS.md  package.json  .gitignore  .nojekyll
+  fonts/                Fredoka (display) and Figtree (text), with their licenses
   css/
-    theme.css           colours, dark mode, spacing
+    theme.css           design tokens: colours, tiers, spacing, corners, shadows, speeds
     app.css             layout and components
+    effects.css         all movement, and the reduced-motion rules
   js/
-    main.js             starts the game, screen switching
+    main.js             screens, buttons, autosave, settings, tutorial bubble
     config.js           ALL balance numbers
     rng.js              seeded random numbers
     state.js            game state and the only functions that change it
-    save.js             localStorage, versions, export and import   (M2)
-    data/
-      items.js          item catalog and inspection spots
-      text.js           descriptions, clues, seller lines
+    save.js             save format, migrations, checks, backup
+    data/               words and items only, no logic
+      items.js  stories.js  makers.js  traits.js  characters.js  text.js
     systems/            pure logic, no page access, testable in Node
-      listings.js  damage.js  haggle.js
-      repair.js  offers.js
-      ranks.js                                                 (M2)
-      jobs.js  business.js  events.js  rotation.js              (M3)
-      contest.js                                               (M5)
+      listings.js  damage.js  haggle.js  repair.js  offers.js  dex.js  tutorial.js
     ui/
-      art.js  dom.js  feed.js  meet.js  garage.js
-      workbench.js  selling.js  receipt.js
-      profile.js  jobs.js  rivals.js                           (later)
-    net/
-      backend.js        the only file that knows Firebase       (M4)
-  firestore.rules                                              (M4)
-  README.md  .gitignore  .nojekyll
+      art.js  sound.js  fx.js  dom.js                       shared drawing, sound, motion
+      feed.js  meet.js  garage.js  workbench.js  selling.js  receipt.js  flipdex.js  menu.js
   tests/                Node's built-in test runner, no packages
 ```
 
-Rules for the code: `systems/` never touches the page. `ui/` never does maths. Item art is original inline SVG. User-entered nicknames are always inserted as text, never as HTML.
+Planned later: `systems/ranks.js`, `jobs.js`, `business.js`, `events.js`, `rotation.js`, `contest.js`, and `net/backend.js` with `firestore.rules`.
+
+Rules for the code: `systems/` never touches the page. `ui/` never does maths. Item art is original inline SVG. Everything from a save is checked on load and escaped when shown. `lesson` ids match the texts in `LESSONS`.
 
 ## Saves
 
-- One localStorage key, `fliprivals.save`, with a `version` number and a step-by-step upgrade path.
-- Saves after each action. A backup of the previous save is kept in case one is corrupted.
-- **Export and import code** in settings, because clearing browser data deletes the save.
-- Time away counts only forwards. If the device clock moves back, no income is given.
+- `fliprivals.save` holds `{ app, version, savedAt, state }`. The version is now **2**.
+- Saved after every action that changes the game, every 10 seconds of play, and when the page is hidden or closed. Mute and appearance are kept apart in `fliprivals.settings`.
+- On each good load, the save is copied to `fliprivals.save.backup`. If the main save is damaged, that backup loads and the title screen says so. The damaged text is kept in `fliprivals.save.broken`.
+- `decode()` checks every field, so a damaged or edited save is refused instead of breaking the game.
+- **To change the format:** raise `SAVE_VERSION`, add one step to `MIGRATIONS`, never edit an old step, and add a test. Step 1 to 2 pays back items from the old theme and keeps cash, profit, XP and flips.
+- **Export and import** in the menu: a file or text. Import shows both games side by side first, and keeps the current one as the backup.
+- If a second tab starts playing, the first one stops saving and says so.
+- Later: time away counts only forwards. If the device clock moves back, no income is given.
 
 ## Hosting
 
@@ -406,21 +430,32 @@ Workbench, repairs, listing an item, offers and receipt. A free curb find if the
 - [x] The $660 reference test passes on the real sale code.
 - [x] A broke player can recover.
 
-### M2: Saves and ranks
-Saving, export and import, ranks, perks, tools and garage slots. Adds consoles, wheels and project cars. Daily refresh and Daily Deals.
-**Done when:** a reload in the middle of a deal resumes with the same outcome; a corrupted save falls back to the backup; rank unlocks work; the next day gives a new feed.
+### M2: Foundation and skating theme (built)
+Replaced the old M2 at the owner's request. Saves, design system, title screen, sound, reveals, tutorial, item data with 8 tiers, Flipdex, shelf, credits.
+**Done when:**
+- [x] A reload in the middle of a deal or a sale carries on with the same outcome.
+- [x] Save, load, migration and damaged saves are tested. A damaged save falls back to the backup.
+- [x] A full flip works at 360 px by touch and at 1280 px by mouse, in light and dark, with no console errors.
+- [x] Special items never show up in listings.
+- [x] Reduced motion turns every animation off.
+
+Moved out of the old M2: ranks, perks, tools, extra table spaces, Daily Deals, midnight refresh and offers while away.
+
+### M3 (proposed): Ranks, shop growth and daily listings
+See 1.7b. XP becomes ranks, the table grows into the rink-side shop, first tools and perks. Midnight refresh, three shared Daily Deals, and offers while away.
+**Done when:** rank unlocks work and survive a reload; the next day gives new listings; both players see the same three deals.
 **Then:** both players play for a few days and balance is retuned.
 
-### M3a: Jobs
-Four job minigames, trade levels and DIY bonuses.
+### M3b: Repair mini-games
+The four jobs in 1.8, trade levels and DIY bonuses.
 **Done when:** each job works by touch and mouse, pays out, and improves the matching repairs.
 
-### M3b: Passive income and variety
-Four businesses, random events, wanted orders, daily modifiers, weekly themes and collection sets. Adds street cars and dream cars.
+### M3c: Passive income and variety
+Businesses, random events, wanted orders, daily modifiers, weekly themes and collection sets. The first Special items are awarded here.
 **Done when:** income builds while away and stops at 4 hours; all 10 events can be triggered in tests; passive income stays under about 35% in a simulated week.
 
 ### M4: Two-player shared page
-Room code, shared profiles and garages, fee-free player sales.
+Room code, shared profiles and Flipdex, fee-free player sales and trades, couple goals.
 **Needs from the owner:** a free Firebase project (step-by-step instructions will be given).
 **Done when:** two browsers can join a room; a sale completes with the seller offline; buying the same item twice is impossible; solo play works with the network off.
 
@@ -429,7 +464,7 @@ Contest Run, shared seed, 3 attempts, results, trophies and win history.
 **Done when:** both players get identical listings; attempts are limited; the week closes correctly for players in different time zones.
 
 ### M6: Polish and phone controls
-Swipe to dismiss, haptics where supported, sound with a mute button, animations, first-run tutorial, reduced-motion support, add to home screen, offline loading, New Garage.
+Swipe to dismiss, haptics where supported, add to home screen, offline loading, New Season. Sound, tutorial and reduced motion were built in M2.
 **Done when:** a new player finishes a first flip without help; it runs smoothly on both real phones; text contrast is readable in light and dark mode.
 
 ---
@@ -451,6 +486,8 @@ The owner approved all three defaults on 2026-12-26.
 - 2026-12-26: Prepared for GitHub: README, .gitignore, .nojekyll, and a test that every file path is relative. Played at a `/flip-rivals-k7x2q/` subpath. `index.html` asks search engines not to list the page. No game changes.
 - 2026-12-26: Pushed to GitHub and live on GitHub Pages. **Next: M2, when the owner says go.**
 
+- 2026-12-26: **Theme changed to figure skating and M2 built**, not pushed. Choices made: a listing's tier is hidden until you meet the seller; buying discovers an item; Special items cannot be sold; the shelf has 24 spaces; the cash boost for listings is 2.2, because 4 made Rare more common than Uncommon for a player with $5,000; items from the old theme are paid back. The pricing tests now use the new condition names and values. **Next: the owner tries it and approves the push, then M3 is agreed.**
+
 ## How to deploy
 
 - **Repository:** `flip-rivals-k7x2q`, public, on the owner's GitHub account. The name differs from the project folder on purpose. Show the owner what will be pushed and wait for approval. Never force-push.
@@ -458,4 +495,5 @@ The owner approved all three defaults on 2026-12-26.
 - **Setup:** GitHub Pages, "Deploy from a branch", branch `main`, folder `/ (root)`. There is no build and no workflow file. `.nojekyll` tells GitHub to serve the files as they are.
 - **To deploy:** run `node --test`, commit, push to `main`. Allow a few minutes, then reload the live page.
 - **Before each push:** check that no real names, emails, keys or private links are in the files, the commit notes or the commit author. Commits are made as "Claude".
+- **Live version right now:** M1b. M2 waits for approval.
 - **All paths must stay relative.** A path starting with `/` breaks at the subpath. `tests/paths.test.js` checks this.
