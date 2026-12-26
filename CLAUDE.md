@@ -448,13 +448,13 @@ The owner approved all three defaults on 2026-12-26.
 - 2026-12-26: **M1a built.** Tests cover pricing, damage odds, haggling and buying. Played through in Chrome at 360 px, 390 px and 1280 px wide. The owner tried it and reported the haggling bug below.
 - 2026-12-26: **Haggling fix.** Pointing out damage could leave the price unchanged, because on cheap items the discount rounded to $0 (15% of finds on cards), or because the ask was already at the hidden price. The rule now guarantees a drop. Tested on thousands of generated listings.
 - 2026-12-26: **M1b built.** Workbench, shop and home repairs, pricing, offers, receipt, curb find. Choices made: declining an offer frees its place; changing the price clears offers; a failed home repair can be retried; XP is counted but ranks start in M2; offers pause while the tab is hidden. **Next: M2, after the owner has tried M1b.**
-- 2026-12-26: Prepared for GitHub: README, .gitignore, .nojekyll, and a test that every file path is relative. Played at a `/flip-rivals/` subpath. No game changes.
+- 2026-12-26: Prepared for GitHub: README, .gitignore, .nojekyll, and a test that every file path is relative. Played at a `/flip-rivals-k7x2q/` subpath. `index.html` asks search engines not to list the page. No game changes.
 
 ## How to deploy
 
-- **Repository:** `flip-rivals`, on the owner's GitHub account. Created as private; the owner switches it to public.
-- **Live URL:** not live yet. It will be `https://<username>.github.io/flip-rivals/`. Write the real address here once it works.
+- **Repository:** `flip-rivals-k7x2q`, public, on the owner's GitHub account. The name differs from the project folder on purpose. The owner pushes from their own PC.
+- **Live URL:** not live yet. It will be `https://<username>.github.io/flip-rivals-k7x2q/`. The username is left out of this file on purpose.
 - **Setup:** GitHub Pages, "Deploy from a branch", branch `main`, folder `/ (root)`. There is no build and no workflow file. `.nojekyll` tells GitHub to serve the files as they are.
 - **To deploy:** run `node --test`, commit, push to `main`. Allow a few minutes, then reload the live page.
-- **Before each push:** check that no real names, emails, keys or private links are in the files or in the commit author.
+- **Before each push:** check that no real names, emails, keys or private links are in the files, the commit notes or the commit author. Commits are made as "Claude".
 - **All paths must stay relative.** A path starting with `/` breaks at the subpath. `tests/paths.test.js` checks this.

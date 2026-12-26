@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-// The game is hosted at /flip-rivals/, so every file must be found by a relative path.
+// The game is hosted at a subpath, so every file must be found by a relative path.
 const files = ['index.html', ...['css', 'js'].flatMap((d) => readdirSync(d, { recursive: true }).map((f) => join(d, f)))].filter((f) => /\.(html|css|js)$/.test(f));
 
 test('every linked or imported file is relative and exists', () => {
