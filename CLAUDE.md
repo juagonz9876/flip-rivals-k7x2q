@@ -449,11 +449,12 @@ The owner approved all three defaults on 2026-12-26.
 - 2026-12-26: **Haggling fix.** Pointing out damage could leave the price unchanged, because on cheap items the discount rounded to $0 (15% of finds on cards), or because the ask was already at the hidden price. The rule now guarantees a drop. Tested on thousands of generated listings.
 - 2026-12-26: **M1b built.** Workbench, shop and home repairs, pricing, offers, receipt, curb find. Choices made: declining an offer frees its place; changing the price clears offers; a failed home repair can be retried; XP is counted but ranks start in M2; offers pause while the tab is hidden. **Next: M2, after the owner has tried M1b.**
 - 2026-12-26: Prepared for GitHub: README, .gitignore, .nojekyll, and a test that every file path is relative. Played at a `/flip-rivals-k7x2q/` subpath. `index.html` asks search engines not to list the page. No game changes.
+- 2026-12-26: Pushed to GitHub and live on GitHub Pages. **Next: M2, when the owner says go.**
 
 ## How to deploy
 
-- **Repository:** `flip-rivals-k7x2q`, public, on the owner's GitHub account. The name differs from the project folder on purpose. The owner pushes from their own PC.
-- **Live URL:** not live yet. It will be `https://<username>.github.io/flip-rivals-k7x2q/`. The username is left out of this file on purpose.
+- **Repository:** `flip-rivals-k7x2q`, public, on the owner's GitHub account. The name differs from the project folder on purpose. Show the owner what will be pushed and wait for approval. Never force-push.
+- **Live URL:** https://juagonz9876.github.io/flip-rivals-k7x2q/ (live since 2026-12-26).
 - **Setup:** GitHub Pages, "Deploy from a branch", branch `main`, folder `/ (root)`. There is no build and no workflow file. `.nojekyll` tells GitHub to serve the files as they are.
 - **To deploy:** run `node --test`, commit, push to `main`. Allow a few minutes, then reload the live page.
 - **Before each push:** check that no real names, emails, keys or private links are in the files, the commit notes or the commit author. Commits are made as "Claude".
